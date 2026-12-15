@@ -1817,28 +1817,74 @@ body[data-board="chalkboard"] .board-workspace-pane .empty-stage {
   padding-inline: 10px !important;
 }
 .onboarding-sheet-pro {
-  max-width: 700px !important;
-  padding: 28px !important;
+  max-width: 680px !important;
+  padding: 26px !important;
+  background: #ffffff !important;
+  border: 2.5px solid #111111 !important;
+  border-radius: 18px !important;
+  box-shadow: 7px 7px 0 #111111 !important;
+}
+#onboardingModal.modal-backdrop {
+  background: rgba(17, 17, 17, 0.44);
+}
+.onboarding-sheet-pro .modal-header {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 14px;
+  align-items: center;
+}
+.onboarding-sheet-pro .step-stamp {
+  border-radius: 999px !important;
+  padding: 6px 12px;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+}
+.onboarding-sheet-pro #skipOnboardingBtn {
+  border-radius: 999px !important;
+  background: #ffffff;
+  color: #111111;
+  border: 1.6px solid #111111;
+  box-shadow: none;
+  padding: 6px 12px;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.onboarding-sheet-pro #onboardRetypeBtn {
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111111;
+  border: 1.5px solid #111111;
+  padding: 4px 10px;
 }
 .onboard-kicker {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #52525b;
-  margin-bottom: 2px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(17, 17, 17, 0.56);
+  margin-bottom: 3px;
+}
+.onboarding-sheet-pro .onboard-hero {
+  gap: 14px;
+  margin-bottom: 12px;
 }
 .onboarding-sheet-pro .onboard-emoji {
-  width: 60px;
-  height: 60px;
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+  border: 2.2px solid #111111;
   font-size: 2rem;
 }
 .onboarding-sheet-pro h2 {
-  font-size: 1.55rem;
+  margin: 0;
+  font-size: 1.52rem;
+  font-weight: 700;
   line-height: 1.18;
+  color: #111111;
 }
 .onboard-demo-box {
-  background: #f3f7ff;
+  background: #f5f9ff;
   border: 2px solid #111111;
   border-radius: 12px;
   padding: 14px;
@@ -1852,18 +1898,19 @@ body[data-board="chalkboard"] .board-workspace-pane .empty-stage {
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: #3f3f46;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(17, 17, 17, 0.7);
 }
 .onboard-phase-pill {
   display: inline-block;
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: 999px;
-  background: var(--lime);
+  background: rgba(217, 255, 66, 0.9);
   color: #111111;
-  border: 1.4px solid #111111;
-  font-size: 0.64rem;
+  border: 1.3px solid #111111;
+  font-size: 0.62rem;
+  font-weight: 700;
 }
 .onboard-typed-screen {
   margin: 0;
@@ -1874,8 +1921,9 @@ body[data-board="chalkboard"] .board-workspace-pane .empty-stage {
   border-radius: 9px;
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.5;
+  font-weight: 600;
+  line-height: 1.48;
+  color: #111111;
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -1886,32 +1934,39 @@ body[data-board="chalkboard"] .board-workspace-pane .empty-stage {
 }
 .onboard-prio-card {
   display: grid;
-  gap: 2px;
+  gap: 3px;
   text-align: left;
   padding: 9px 10px;
-  border-radius: 9px;
-  border: 1.6px solid rgba(17, 17, 17, 0.25);
-  background: rgba(255, 255, 255, 0.72);
-  color: rgba(17, 17, 17, 0.55);
-  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+  border-radius: 8px;
+  border: 1.5px solid rgba(17, 17, 17, 0.28);
+  background: rgba(255, 255, 255, 0.7);
+  color: rgba(17, 17, 17, 0.62);
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 .onboard-prio-card .prio-tier {
   font-family: var(--font-mono);
   font-size: 0.66rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .onboard-prio-card strong {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 .onboard-prio-card small {
-  font-size: 0.72rem;
-  opacity: 0.78;
+  font-size: 0.7rem;
+  color: rgba(17, 17, 17, 0.68);
 }
 .onboard-prio-card.active {
   background: var(--chip-bg, var(--lime));
   color: #111111;
-  border-color: #111111;
+  border: 1.8px solid #111111;
   transform: translateY(-1px);
+}
+.onboarding-sheet-pro #onboardNextBtn {
+  border-radius: 10px;
+  border: 2.2px solid #111111;
+  box-shadow: 3.5px 3.5px 0 #111111;
+  padding: 10px 20px;
+  font-size: 0.85rem;
 }
 .clamp-2 {
   display: -webkit-box;
