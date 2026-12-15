@@ -14,6 +14,8 @@
       this.ambientNodes = [];
       this.ambientTimers = [];
       this.ambientGain = null;
+      this.ambientAudioEl = null;
+      this.ambientReqId = 0;
     }
 
     ensureContext() {
@@ -140,6 +142,12 @@
     }
 
     stopAmbient() {
+      this.ambientReqId += 1;
+      if (this.ambientAudioEl) {
+        try { this.ambientAudioEl.pause(); } catch (_) {}
+        try { this.ambientAudioEl.src = ''; } catch (_) {}
+        this.ambientAudioEl = null;
+      }
       this.ambientTimers.forEach((id) => clearInterval(id));
       this.ambientTimers = [];
       this.ambientNodes.forEach((node) => {
@@ -155,6 +163,9 @@
     setAmbientVolume(vol) {
       const clamped = Math.max(0.05, Math.min(1, Number(vol) || 0.45));
       this.ambientVolume = clamped;
+      if (this.ambientAudioEl) {
+        this.ambientAudioEl.volume = Math.max(0.03, Math.min(1, clamped * 0.85));
+      }
       if (this.ambientGain && this.ctx) {
         this.ambientGain.gain.setTargetAtTime(clamped * 0.45, this.ctx.currentTime, 0.06);
       }
@@ -169,10 +180,48 @@
         return false;
       }
 
+      this.stopAmbient();
+      const reqId = this.ambientReqId;
+      this.ambientActive = true;
+      this.ambientTrack = trackId;
+
+      const AUDIO_FILES = {
+        lofi: 'audio/lofi.mp3',
+        fire: 'audio/fire.mp3',
+        white: 'audio/white.mp3',
+        pink: 'audio/pink.mp3',
+        brown: 'audio/brown.mp3',
+        rain: 'audio/rain.mp3',
+        ocean: 'audio/ocean.mp3',
+        forest: 'audio/forest.mp3',
+      };
+
+      const fileUrl = AUDIO_FILES[trackId];
+      if (fileUrl && typeof global.Audio === 'function') {
+        const audio = new global.Audio(fileUrl);
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.volume = Math.max(0.03, Math.min(1, this.ambientVolume * 0.85));
+        const fallback = () => {
+          if (this.ambientReqId !== reqId) return;
+          if (this.ambientAudioEl === audio) this.ambientAudioEl = null;
+          this.startSynthAmbient(trackId);
+        };
+        audio.addEventListener('error', fallback, { once: true });
+        this.ambientAudioEl = audio;
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(fallback);
+        }
+        return true;
+      }
+
+      return this.startSynthAmbient(trackId);
+    }
+
+    startSynthAmbient(trackId) {
       const ctx = this.ensureContext();
       if (!ctx) return false;
-
-      this.stopAmbient();
       const master = ctx.createGain();
       master.gain.value = this.ambientVolume * 0.45;
       master.connect(ctx.destination);
