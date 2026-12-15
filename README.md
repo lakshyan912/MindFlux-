@@ -3,7 +3,7 @@
 Turn messy ideas, homework, cool drawings & big dreams into missions, mindmaps & stickies!
 
 ## 🌐 Play Live Website
-**https://lakshyan912.github.io/mindflux-kids/**
+**https://lakshyan912.github.io/MindFlux-/**
 
 ## ✨ Cool Features
 - **3 Priority Power-Ups:** Low Priority → Small Sticky Note, Medium Priority → Big Goal Note, High Priority → Hero Quest Board
