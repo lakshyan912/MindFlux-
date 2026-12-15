@@ -39,6 +39,16 @@
     { id: 'frost-board', label: '🧊 Frost Crystal', swatch: '#e4f2fe' },
   ];
 
+  const AMBIENT_TRACKS = [
+    { id: 'off', icon: '🔇', label: 'Off (Quiet)', desc: 'Pause background audio' },
+    { id: 'fire', icon: '🔥', label: 'Fireplace', desc: 'Warm crackling campfire' },
+    { id: 'white', icon: '🌫️', label: 'White Noise', desc: 'Crisp smooth focus wash' },
+    { id: 'brown', icon: '🌊', label: 'Brown Noise', desc: 'Deep warm low rumble' },
+    { id: 'rain', icon: '🌧️', label: 'Raindrops', desc: 'Cozy window rain' },
+    { id: 'ocean', icon: '🏖️', label: 'Ocean Waves', desc: 'Gentle rolling tides' },
+    { id: 'lofi', icon: '☕', label: 'Lofi Chords', desc: 'Dreamy synth & vinyl' },
+  ];
+
   const SEASON_OPTIONS = [
     { id: 'auto', label: '🗓️ Auto Season' },
     { id: 'winter', label: '❄️ Snowflakes' },
@@ -89,6 +99,8 @@
       board: 'whiteboard',
       season: 'auto',
       autoCorrect: true,
+      ambientTrack: 'off',
+      ambientVol: 45,
       categoryColors: defaultColorsMap(),
     },
     result: null,
@@ -135,6 +147,11 @@
     coffeeBtn: document.getElementById('coffeeBtn'),
     sipCount: document.getElementById('sipCount'),
     ambientBtn: document.getElementById('ambientBtn'),
+    ambientModal: document.getElementById('ambientModal'),
+    closeAmbientBtn: document.getElementById('closeAmbientBtn'),
+    ambientOptionsGrid: document.getElementById('ambientOptionsGrid'),
+    ambientVolumeSlider: document.getElementById('ambientVolumeSlider'),
+    ambientVolumePct: document.getElementById('ambientVolumePct'),
     settingsBtn: document.getElementById('settingsBtn'),
     exportMdBtn: document.getElementById('exportMdBtn'),
     colorLegendStrip: document.getElementById('colorLegendStrip'),
@@ -348,6 +365,8 @@
           board: validBoards.has(saved.settings.board) ? saved.settings.board : 'whiteboard',
           season: saved.settings.season || 'auto',
           autoCorrect: saved.settings.autoCorrect !== undefined ? Boolean(saved.settings.autoCorrect) : true,
+          ambientTrack: saved.settings.ambientTrack || 'off',
+          ambientVol: Number(saved.settings.ambientVol) || 45,
           categoryColors: { ...defaultColorsMap(), ...(saved.settings.categoryColors || {}) },
         };
       }
@@ -485,12 +504,54 @@
     }
   }
 
+  function renderAmbientModal() {
+    if (!el.ambientOptionsGrid) return;
+    const activeTrack = AudioFX.ambientActive ? AudioFX.ambientTrack : 'off';
+    el.ambientOptionsGrid.innerHTML = AMBIENT_TRACKS.map((t) => `
+      <button type="button" class="ambient-card ${activeTrack === t.id ? 'active' : ''}" data-ambient-track="${t.id}">
+        <span class="ambient-card-icon">${t.icon}</span>
+        <span class="ambient-card-title">${escapeHtml(t.label)}</span>
+        <span class="ambient-card-sub">${escapeHtml(t.desc)}</span>
+      </button>
+    `).join('');
+
+    el.ambientOptionsGrid.querySelectorAll('[data-ambient-track]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const trackId = btn.dataset.ambientTrack;
+        const volNorm = (Number(state.settings.ambientVol) || 45) / 100;
+        const playing = AudioFX.setAmbientTrack(trackId, volNorm);
+        state.settings.ambientTrack = playing ? trackId : 'off';
+        saveState();
+        updateAmbientButton();
+        renderAmbientModal();
+        const chosen = AMBIENT_TRACKS.find((x) => x.id === trackId);
+        showToast(playing ? `${chosen.icon} ${chosen.label} playing!` : '🔇 Focus sound paused');
+      });
+    });
+
+    if (el.ambientVolumeSlider) {
+      el.ambientVolumeSlider.value = String(state.settings.ambientVol || 45);
+    }
+    if (el.ambientVolumePct) {
+      el.ambientVolumePct.textContent = `${state.settings.ambientVol || 45}%`;
+    }
+  }
+
+  function updateAmbientButton() {
+    if (!el.ambientBtn) return;
+    const playing = AudioFX.ambientActive && AudioFX.ambientTrack !== 'off';
+    const meta = AMBIENT_TRACKS.find((t) => t.id === AudioFX.ambientTrack);
+    el.ambientBtn.classList.toggle('btn-ambient-on', playing);
+    el.ambientBtn.textContent = playing && meta ? `${meta.icon} ${meta.label.toUpperCase()}` : '🎧 LOFI & SOUNDS';
+  }
+
   function applyAppearance() {
     document.body.dataset.font = state.settings.font;
     document.body.dataset.bg = state.settings.bg;
     document.body.dataset.table = state.settings.table || 'warm-oak';
     document.body.dataset.board = state.settings.board || 'whiteboard';
     applyAutoCorrect();
+    updateAmbientButton();
     if (el.openTableSettingsBtn) {
       const tbl = TABLE_OPTIONS.find((t) => t.id === (state.settings.table || 'warm-oak')) || TABLE_OPTIONS[0];
       el.openTableSettingsBtn.textContent = `${tbl.label.toUpperCase()} • CHANGE`;
@@ -3078,11 +3139,30 @@
     });
 
     el.ambientBtn.addEventListener('click', () => {
-      const on = AudioFX.toggleAmbientRain();
-      el.ambientBtn.classList.toggle('btn-ambient-on', on);
-      el.ambientBtn.textContent = on ? '🌧️ LOFI: ON' : '🌧️ LOFI';
-      showToast(on ? '🌧️ Cool study rain ambiance playing' : 'Ambient rain paused');
+      AudioFX.playClick();
+      renderAmbientModal();
+      if (el.ambientModal) el.ambientModal.classList.remove('hidden');
     });
+    if (el.closeAmbientBtn) {
+      el.closeAmbientBtn.addEventListener('click', () => {
+        AudioFX.playClick();
+        el.ambientModal.classList.add('hidden');
+      });
+    }
+    if (el.ambientModal) {
+      el.ambientModal.addEventListener('click', (e) => {
+        if (e.target === el.ambientModal) el.ambientModal.classList.add('hidden');
+      });
+    }
+    if (el.ambientVolumeSlider) {
+      el.ambientVolumeSlider.addEventListener('input', () => {
+        const val = Number(el.ambientVolumeSlider.value) || 45;
+        state.settings.ambientVol = val;
+        if (el.ambientVolumePct) el.ambientVolumePct.textContent = `${val}%`;
+        AudioFX.setAmbientVolume(val / 100);
+        saveState();
+      });
+    }
 
     el.settingsBtn.addEventListener('click', () => {
       AudioFX.playClick();

@@ -64,8 +64,8 @@
       <button id="coffeeBtn" class="btn btn-pastel-mint btn-sm" type="button" title="Take a Juice Box Sip for +2 XP!">
         🧃 <span id="sipCount">0</span>
       </button>
-      <button id="ambientBtn" class="btn btn-cream btn-sm" type="button" title="Play cozy focus sounds">
-        🎧 COZY SOUND
+      <button id="ambientBtn" class="btn btn-cream btn-sm" type="button" title="Pick cozy Lofi, Fireplace, White Noise & Rain sounds">
+        🎧 LOFI &amp; SOUNDS
       </button>
       <button id="settingsBtn" class="btn btn-pastel-lilac btn-sm" type="button">
         🎨 COLORS &amp; ROOM
@@ -191,12 +191,30 @@
       <section id="boardWorkspacePane" class="board-workspace-pane" aria-label="Board and Diagrams Workspace">
         <section class="studio-nav-bar">
           <div class="view-switch" role="group" aria-label="Workspace mode">
-            <button class="view-btn active" type="button" data-view="board">🗺️ MISSIONS</button>
-            <button class="view-btn" type="button" data-view="canvas">🧲 DESK</button>
-            <button class="view-btn" type="button" data-view="mindmap">🕸️ MINDMAP</button>
-            <button class="view-btn" type="button" data-view="flowchart">🔀 STEPS</button>
-            <button class="view-btn" type="button" data-view="flashcards">🃏 CARDS</button>
-            <button class="view-btn" type="button" data-view="infographic">📊 POSTER</button>
+            <button class="view-btn active" type="button" data-view="board">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              <span>MISSIONS</span>
+            </button>
+            <button class="view-btn" type="button" data-view="canvas">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>
+              <span>DESK</span>
+            </button>
+            <button class="view-btn" type="button" data-view="mindmap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4l-5.5 5M12 11.5l5.5 5"/></svg>
+              <span>MINDMAP</span>
+            </button>
+            <button class="view-btn" type="button" data-view="flowchart">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+              <span>STEPS</span>
+            </button>
+            <button class="view-btn" type="button" data-view="flashcards">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="14" height="16" rx="2"/><path d="M8 2h10a2 2 0 0 1 2 2v14"/></svg>
+              <span>CARDS</span>
+            </button>
+            <button class="view-btn" type="button" data-view="infographic">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
+              <span>POSTER</span>
+            </button>
           </div>
 
           <button id="expandBoardBtn" class="btn btn-yellow btn-sm" type="button">
@@ -616,6 +634,28 @@
         </div>
       </div>
       <p class="settings-hint">Take three calm, slow breaths to clear mental clutter and meditate your mind before your next quest.</p>
+    </div>
+  </div>
+
+  <!-- LOFI & FOCUS SOUNDS MODAL -->
+  <div id="ambientModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ambientModalTitle">
+    <div class="modal-sheet card-brutal" style="max-width:560px;">
+      <div class="modal-header">
+        <div>
+          <span class="step-stamp">AUDIO MIXER</span>
+          <h2 id="ambientModalTitle">🎧 Cozy Lofi &amp; Focus Noise</h2>
+        </div>
+        <button id="closeAmbientBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <p class="settings-hint" style="margin:0;">Pick background ambience while you organize notes or tackle missions:</p>
+        <div id="ambientOptionsGrid" class="ambient-grid"></div>
+        <div class="ambient-vol-row">
+          <label for="ambientVolumeSlider">🔊 VOLUME</label>
+          <input id="ambientVolumeSlider" type="range" min="10" max="100" value="45" />
+          <span id="ambientVolumePct" class="mono-meta" style="min-width:42px; text-align:right; font-weight:700;">45%</span>
+        </div>
+      </div>
     </div>
   </div>
 

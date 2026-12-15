@@ -9,7 +9,10 @@
       this.ctx = null;
       this.enabled = true;
       this.ambientActive = false;
-      this.ambientSource = null;
+      this.ambientTrack = 'off';
+      this.ambientVolume = 0.45;
+      this.ambientNodes = [];
+      this.ambientTimers = [];
       this.ambientGain = null;
     }
 
@@ -136,53 +139,176 @@
       });
     }
 
-    toggleAmbientRain() {
-      const ctx = this.ensureContext();
-      if (!ctx) return false;
+    stopAmbient() {
+      this.ambientTimers.forEach((id) => clearInterval(id));
+      this.ambientTimers = [];
+      this.ambientNodes.forEach((node) => {
+        try { if (typeof node.stop === 'function') node.stop(); } catch (_) {}
+        try { node.disconnect(); } catch (_) {}
+      });
+      this.ambientNodes = [];
+      this.ambientGain = null;
+      this.ambientActive = false;
+      this.ambientTrack = 'off';
+    }
 
-      if (this.ambientActive) {
-        if (this.ambientSource) {
-          try { this.ambientSource.stop(); } catch (_) {}
-          this.ambientSource.disconnect();
-          this.ambientSource = null;
-        }
-        this.ambientActive = false;
+    setAmbientVolume(vol) {
+      const clamped = Math.max(0.05, Math.min(1, Number(vol) || 0.45));
+      this.ambientVolume = clamped;
+      if (this.ambientGain && this.ctx) {
+        this.ambientGain.gain.setTargetAtTime(clamped * 0.45, this.ctx.currentTime, 0.06);
+      }
+    }
+
+    setAmbientTrack(trackId, vol) {
+      if (vol !== undefined) {
+        this.ambientVolume = Math.max(0.05, Math.min(1, Number(vol) || 0.45));
+      }
+      if (!trackId || trackId === 'off') {
+        this.stopAmbient();
         return false;
       }
 
-      // Soft pink-filtered rain / study ambiance
-      const bufferSize = ctx.sampleRate * 2;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0;
-      for (let i = 0; i < bufferSize; i += 1) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + white * 0.029;
-        b1 = 0.985 * b1 + white * 0.032;
-        b2 = 0.950 * b2 + white * 0.048;
-        data[i] = (b0 + b1 + b2 + white * 0.02) * 0.22;
+      const ctx = this.ensureContext();
+      if (!ctx) return false;
+
+      this.stopAmbient();
+      const master = ctx.createGain();
+      master.gain.value = this.ambientVolume * 0.45;
+      master.connect(ctx.destination);
+      this.ambientGain = master;
+      this.ambientNodes.push(master);
+
+      const makeNoiseBuffer = (mode, seconds = 3) => {
+        const len = Math.floor(ctx.sampleRate * seconds);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, lastOut = 0;
+        for (let i = 0; i < len; i += 1) {
+          const w = Math.random() * 2 - 1;
+          if (mode === 'white') {
+            data[i] = w * 0.28;
+          } else if (mode === 'brown') {
+            lastOut = (lastOut + 0.02 * w) / 1.02;
+            data[i] = lastOut * 2.2;
+          } else {
+            b0 = 0.997 * b0 + w * 0.029;
+            b1 = 0.985 * b1 + w * 0.032;
+            b2 = 0.950 * b2 + w * 0.048;
+            data[i] = (b0 + b1 + b2 + w * 0.02) * 0.28;
+          }
+        }
+        return buf;
+      };
+
+      const startFilteredNoise = (mode, filterType, freq, q = 0.7, gainScale = 1) => {
+        const src = ctx.createBufferSource();
+        src.buffer = makeNoiseBuffer(mode, 3);
+        src.loop = true;
+        const flt = ctx.createBiquadFilter();
+        flt.type = filterType;
+        flt.frequency.value = freq;
+        flt.Q.value = q;
+        const g = ctx.createGain();
+        g.gain.value = gainScale;
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(master);
+        src.start(0);
+        this.ambientNodes.push(src, flt, g);
+        return { src, flt, g };
+      };
+
+      if (trackId === 'rain') {
+        startFilteredNoise('pink', 'lowpass', 1200, 0.7, 0.95);
+        startFilteredNoise('white', 'bandpass', 2400, 0.9, 0.14);
+      } else if (trackId === 'white') {
+        startFilteredNoise('white', 'lowpass', 4200, 0.5, 0.55);
+      } else if (trackId === 'brown') {
+        startFilteredNoise('brown', 'lowpass', 460, 0.7, 1.15);
+      } else if (trackId === 'ocean') {
+        const { flt, g } = startFilteredNoise('pink', 'lowpass', 520, 0.8, 0.85);
+        const lfo = ctx.createOscillator();
+        const lfoFreqGain = ctx.createGain();
+        lfo.frequency.value = 0.14;
+        lfoFreqGain.gain.value = 340;
+        lfo.connect(lfoFreqGain);
+        lfoFreqGain.connect(flt.frequency);
+        const ampLfo = ctx.createGain();
+        ampLfo.gain.value = 0.25;
+        lfo.connect(ampLfo);
+        ampLfo.connect(g.gain);
+        lfo.start(0);
+        this.ambientNodes.push(lfo, lfoFreqGain, ampLfo);
+      } else if (trackId === 'fire') {
+        startFilteredNoise('brown', 'lowpass', 260, 0.8, 1.05);
+        startFilteredNoise('pink', 'bandpass', 850, 1.1, 0.22);
+        const crackleTimer = setInterval(() => {
+          if (!this.ambientActive || this.ambientTrack !== 'fire') return;
+          if (Math.random() > 0.55) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const cg = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1100 + Math.random() * 2400, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.032);
+          cg.gain.setValueAtTime(0.08 + Math.random() * 0.12, now);
+          cg.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+          osc.connect(cg);
+          cg.connect(master);
+          osc.start(now);
+          osc.stop(now + 0.042);
+        }, 170);
+        this.ambientTimers.push(crackleTimer);
+      } else if (trackId === 'lofi') {
+        // Warm dreamy lofi Rhodes pad + faint vinyl crackle
+        startFilteredNoise('pink', 'highpass', 3200, 0.7, 0.05);
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 349.23], // G7sus/6
+        ];
+        let step = 0;
+        const playChord = () => {
+          if (!this.ambientActive || this.ambientTrack !== 'lofi') return;
+          const now = ctx.currentTime;
+          const notes = chords[step % chords.length];
+          step += 1;
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const flt = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            flt.type = 'lowpass';
+            flt.frequency.value = 920;
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.065, now + 0.45);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 3.7);
+            osc.connect(flt);
+            flt.connect(g);
+            g.connect(master);
+            osc.start(now);
+            osc.stop(now + 3.8);
+          });
+        };
+        playChord();
+        const chordTimer = setInterval(playChord, 3600);
+        this.ambientTimers.push(chordTimer);
       }
 
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 1100;
-
-      const gain = ctx.createGain();
-      gain.gain.value = 0.22;
-
-      source.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      source.start(0);
-
-      this.ambientSource = source;
-      this.ambientGain = gain;
       this.ambientActive = true;
+      this.ambientTrack = trackId;
       return true;
+    }
+
+    toggleAmbientRain() {
+      if (this.ambientActive) {
+        this.stopAmbient();
+        return false;
+      }
+      return this.setAmbientTrack('rain');
     }
   }
 
