@@ -68,6 +68,9 @@
       <button id="ambientBtn" class="btn btn-cream btn-sm" type="button" title="Open Lofi, Fire Noise, White Noise &amp; Relaxing Sounds">
         🎧 LOFI &amp; SOUNDS ▾
       </button>
+      <button id="fluxAgentTopBtn" class="btn btn-pastel-ice btn-sm fluxbot-top-btn" type="button" title="Chat with Flux Bot — your cool robot study assistant">
+        🤖 FLUX AGENT
+      </button>
       <button id="settingsBtn" class="btn btn-pastel-lilac btn-sm" type="button">
         🎨 COLORS &amp; ROOM
       </button>
@@ -666,11 +669,53 @@
     <span id="showcaseLabel">🎬 DEMO 1/3 · LOW → STICKY</span>
     <button id="skipShowcaseBtn" class="mini-btn" type="button" style="background:#111111; color:#ffffff;">SKIP ✕</button>
   </div>
+  <!-- FLOATING ROBOT ASSISTANT: FLUX AGENT -->
+  <aside id="fluxAgentRoot" class="fluxbot-dock" aria-label="Flux Agent Robot Assistant">
+    <section id="fluxAgentPanel" class="fluxbot-panel card-brutal hidden" aria-label="Flux Bot Chat">
+      <header class="fluxbot-header">
+        <div class="fluxbot-header-id">
+          <div id="fluxBotHeaderArt" class="fluxbot-header-art"></div>
+          <div>
+            <div class="fluxbot-title-row">
+              <strong class="fluxbot-title">FLUX BOT</strong>
+              <span class="fluxbot-badge">AI AGENT</span>
+            </div>
+            <div id="fluxBotStatusLabel" class="fluxbot-status">ONLINE · READY TO HELP</div>
+          </div>
+        </div>
+        <div class="fluxbot-header-actions">
+          <button id="fluxAgentClearBtn" class="mini-btn" type="button" title="New conversation">🧹</button>
+          <button id="fluxAgentCloseBtn" class="mini-btn" type="button" title="Minimize Flux Bot">✕</button>
+        </div>
+      </header>
+
+      <div id="fluxAgentChips" class="fluxbot-chips"></div>
+      <div id="fluxAgentMessages" class="fluxbot-messages" aria-live="polite"></div>
+
+      <form id="fluxAgentForm" class="fluxbot-form">
+        <input
+          id="fluxAgentInput"
+          class="fluxbot-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Ask Flux Bot anything, solve math, or add notes..."
+        />
+        <button id="fluxAgentSendBtn" class="btn btn-lime btn-sm fluxbot-send" type="submit">ASK ⚡</button>
+      </form>
+    </section>
+
+    <button id="fluxAgentLauncher" class="fluxbot-launcher" type="button" title="Open Flux Agent Robot Assistant" aria-label="Open Flux Agent Robot Assistant">
+      <span id="fluxBotLauncherArt" class="fluxbot-launcher-art"></span>
+      <span class="fluxbot-launcher-pill">FLUX BOT</span>
+    </button>
+  </aside>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/sound.js"></script>
   <script src="js/autocorrect.js"></script>
   <script src="js/synthesizer.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/flux_agent.js"></script>
 </body>
 </html>

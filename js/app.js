@@ -3706,6 +3706,92 @@
     }
   }
 
+  function exposeAgentBridge() {
+    window.MindfluxAppBridge = {
+      getSnapshot() {
+        const actions = (state.result && state.result.actions) || [];
+        const stickiesCount = state.stickies.filter((s) => !s.isBigNote).length;
+        const bigNotesCount = state.stickies.filter((s) => Boolean(s.isBigNote)).length;
+        const pendingReminders = (state.reminders || []).filter((r) => !r.done);
+        return {
+          xp: state.xp,
+          rank: getRankTitle(state.xp),
+          stickiesCount,
+          bigNotesCount,
+          missionsTotal: actions.length,
+          missionsDone: actions.filter((a) => a.done).length,
+          pendingReminders,
+          ambientTrack: state.settings.ambientTrack || 'off',
+        };
+      },
+      isAutoCorrectEnabled() {
+        return state.settings.autoCorrect !== false;
+      },
+      onAutoCorrected(from, to) {
+        showToast(`✍️ Auto-corrected "${from}" → "${to}"`);
+      },
+      addNote(rawText, isBig) {
+        const clean = String(rawText || '').trim();
+        if (!clean) return;
+        const title = clean.split('\n')[0].trim();
+        const catId = 'IDEA';
+        const k = normKey(title);
+        if (k && state.stickies.some((s) => Boolean(s.isBigNote) === Boolean(isBig) && normKey(s.text) === k)) {
+          showToast('Note already on desk (no duplicate)');
+          return;
+        }
+        state.stickies.unshift({
+          id: Engine.uid('desk'),
+          emoji: isBig ? '🔥' : Engine.smartEmoji(title, catId),
+          categoryId: isBig ? 'BUILD' : catId,
+          text: title,
+          body: isBig ? clean : '',
+          stamp: null,
+          isPriority: Boolean(isBig),
+          isBigNote: Boolean(isBig),
+          done: false,
+        });
+        state.xp += 5;
+        saveState();
+        renderAll();
+      },
+      fluxText(rawText) {
+        const clean = String(rawText || '').trim();
+        if (!clean || !el.dumpInput) return { count: 0 };
+        el.dumpInput.value = clean;
+        updateWordCounter();
+        state.fluxSaveMode = 'board';
+        runPress();
+        return { count: (state.result && state.result.actions ? state.result.actions.length : 0) };
+      },
+      setAmbientTrack(trackId) {
+        const volNorm = (Number(state.settings.ambientVol) || 45) / 100;
+        const playing = AudioFX.setAmbientTrack(trackId, volNorm);
+        state.settings.ambientTrack = playing ? trackId : 'off';
+        saveState();
+        updateAmbientButton();
+        renderAmbientModal();
+        const chosen = AMBIENT_TRACKS.find((x) => x.id === trackId);
+        showToast(playing && chosen ? `${chosen.icon} ${chosen.label} playing!` : '🔇 Focus sound paused');
+      },
+      setBoardStyle(boardId) {
+        state.settings.board = boardId === 'chalkboard' ? 'chalkboard' : 'whiteboard';
+        saveState();
+        applyAppearance();
+      },
+      setView(viewName) {
+        state.viewMode = viewName || 'board';
+        saveState();
+        renderAll();
+      },
+      openModal(kind) {
+        if (kind === 'breathe' && el.breatheBtn) el.breatheBtn.click();
+        else if (kind === 'ambient' && el.ambientBtn) el.ambientBtn.click();
+        else if (kind === 'settings' && el.settingsBtn) el.settingsBtn.click();
+      },
+    };
+  }
+
   function init() {
     loadState();
     bindEvents();
@@ -3714,6 +3800,7 @@
     el.dumpInput.value = state.rawText;
     updateWordCounter();
     renderAll();
+    exposeAgentBridge();
     if (!state.onboardingDone) {
       openOnboarding(0);
     }
