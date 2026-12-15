@@ -84,6 +84,33 @@
   </header>
 
   <main class="shell">
+    <!-- CONNECTED CREATIVE ECOSYSTEM BAR -->
+    <nav id="ecosystemDock" class="ecosystem-dock" aria-label="MindFlux Creative Ecosystem">
+      <button type="button" class="eco-pill eco-pill-lavender" data-open-ecosystem="capsule">
+        <span>🪐 FLUX CAPSULE</span>
+        <span id="capsuleNavCount" class="eco-pill-badge">0</span>
+      </button>
+      <button type="button" class="eco-pill eco-pill-yellow" data-open-ecosystem="vault">
+        <span>🏆 FLUX VAULT</span>
+        <span id="vaultNavCount" class="eco-pill-badge">0</span>
+      </button>
+      <button type="button" class="eco-pill eco-pill-mint" data-open-ecosystem="together">
+        <span>🤝 FLUX TOGETHER</span>
+        <span id="togetherNavCount" class="eco-pill-badge">SYNC</span>
+      </button>
+      <button type="button" class="eco-pill eco-pill-pink" data-open-ecosystem="replay">
+        <span>✨ FLUX REPLAY</span>
+        <span class="eco-pill-badge">WRAP</span>
+      </button>
+      <button type="button" class="eco-pill eco-pill-sky" data-open-ecosystem="snap">
+        <span>📸 SNAP &amp; FLUX</span>
+        <span id="snapNavCount" class="eco-pill-badge">0</span>
+      </button>
+      <button type="button" id="cloudSetupBtn" class="eco-pill eco-pill-cloud" title="Optional Firebase &amp; Gemini Multimodal Cloud Sync">
+        <span>☁️ CLOUD &amp; AI</span>
+      </button>
+    </nav>
+
     <!-- INPUT HYDRAULIC CONSOLE WITH SEASONAL CAP -->
     <section class="press-console-wrap">
       <div id="inputSeasonCap" class="input-season-cap" aria-hidden="true"></div>
@@ -112,6 +139,8 @@
           <div class="textarea-footer">
             <div class="footer-left">
               <button id="voiceBtn" class="btn btn-cream btn-xs" type="button">🎙️ TALK TO TYPE</button>
+              <button id="snapCameraTriggerBtn" class="btn btn-pastel-ice btn-xs" type="button" title="Open live camera to Snap &amp; Flux">📷 CAMERA</button>
+              <button class="btn btn-pastel-ice btn-xs" type="button" data-open-ecosystem="snap" title="Upload photo, board, or sketch to Snap &amp; Flux">🖼️ SNAP &amp; FLUX</button>
               <button id="clearInputBtn" class="btn btn-cream btn-xs" type="button">🧹 CLEAR</button>
               <span id="charMeta" class="mono-meta">0 words</span>
             </div>
@@ -122,6 +151,8 @@
               </button>
             </div>
           </div>
+          <div id="capsuleSuggestionBanner" class="eco-suggest-banner hidden" aria-live="polite"></div>
+          <div id="vaultAutoSuggestBar" class="eco-suggest-banner hidden" aria-live="polite"></div>
         </div>
       </section>
     </section>
@@ -694,6 +725,7 @@
       <div id="fluxAgentMessages" class="fluxbot-messages" aria-live="polite"></div>
 
       <form id="fluxAgentForm" class="fluxbot-form">
+        <button id="fluxAgentMicBtn" class="mini-btn fluxbot-mic-btn" type="button" title="Speak to Flux Bot" aria-label="Voice input for Flux Bot">🎙️</button>
         <input
           id="fluxAgentInput"
           class="fluxbot-input"
@@ -711,11 +743,281 @@
     </button>
   </aside>
 
+  <!-- 1. FLUX CAPSULE MODAL (LAVENDER #E3D5FF) -->
+  <div id="capsuleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="capsuleModalTitle">
+    <div class="modal-sheet card-brutal eco-modal eco-modal-lavender">
+      <div class="modal-header eco-head-lavender">
+        <div>
+          <span class="step-stamp">TIME CAPSULE</span>
+          <h2 id="capsuleModalTitle">🪐 Flux Capsule — Ideas for the Future</h2>
+        </div>
+        <button id="closeCapsuleBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <div id="capsuleRevealStage" class="hidden"></div>
+        <form id="capsuleCreateForm" class="eco-form-card">
+          <div class="eco-form-grid">
+            <input id="capsuleTitleInput" class="ask-prompt-input" type="text" placeholder="Capsule title (e.g. Robotics Club Plan 2027)..." required />
+            <input id="capsuleOpenAtInput" class="ask-prompt-input" type="datetime-local" required />
+          </div>
+          <div class="ask-quick-pills" style="margin:6px 0;">
+            <span class="mono-meta" style="font-weight:700;">UNLOCK IN:</span>
+            <button type="button" class="mini-btn" data-cap-quick="5">⏱️ 5 sec (Demo)</button>
+            <button type="button" class="mini-btn" data-cap-quick="86400">1 Day</button>
+            <button type="button" class="mini-btn" data-cap-quick="604800">1 Week</button>
+            <button type="button" class="mini-btn" data-cap-quick="2592000">1 Month</button>
+            <button type="button" class="mini-btn" data-cap-quick="31536000">1 Year</button>
+          </div>
+          <textarea id="capsuleBodyInput" class="ask-prompt-input" rows="2" placeholder="Ideas, project sketches, or big dreams to lock away..." required></textarea>
+          <input id="capsuleFutureNoteInput" class="ask-prompt-input" type="text" placeholder="Optional message to your future self..." />
+          <div class="eco-form-foot">
+            <label class="btn btn-cream btn-xs eco-file-label">
+              <input id="capsuleImageInput" type="file" accept="image/*" hidden />
+              <span id="capsuleImageName">🖼️ Attach optional image</span>
+            </label>
+            <button type="submit" class="btn btn-lime btn-sm">🔒 SEAL CAPSULE (+10 XP)</button>
+          </div>
+        </form>
+        <div id="capsuleList" class="eco-list-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. FLUX VAULT MODAL (BUTTER YELLOW #FFF4B8) -->
+  <div id="vaultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
+    <div class="modal-sheet card-brutal eco-modal eco-modal-yellow">
+      <div class="modal-header eco-head-yellow">
+        <div>
+          <span class="step-stamp">PORTFOLIO &amp; TROPHIES</span>
+          <h2 id="vaultModalTitle">🏆 Flux Vault — Achievement Portfolio</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="vaultDownloadPdfBtn" class="btn btn-lime btn-sm" type="button">📄 EXPORT PDF</button>
+          <button id="closeVaultBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <form id="vaultCreateForm" class="eco-form-card">
+          <div class="eco-form-grid">
+            <input id="vaultTitleInput" class="ask-prompt-input" type="text" placeholder="Completed project, award, or milestone..." required />
+            <select id="vaultCatSelect" class="select-brutal">
+              <option value="STEM">🔬 Science &amp; STEM</option>
+              <option value="ART">🎨 Art &amp; Design</option>
+              <option value="WRITING">✍️ Writing &amp; Reading</option>
+              <option value="CODING">💻 Coding &amp; Builds</option>
+              <option value="LIFE">🎵 Sports &amp; Music</option>
+              <option value="MILESTONE">⭐ Milestone</option>
+            </select>
+          </div>
+          <div class="eco-form-grid">
+            <input id="vaultSkillsInput" class="ask-prompt-input" type="text" placeholder="Skills (comma separated, e.g. Teamwork, Python, Art)" />
+            <input id="vaultDateInput" class="ask-prompt-input" type="date" />
+          </div>
+          <input id="vaultLessonInput" class="ask-prompt-input" type="text" placeholder="What lesson did you learn or what are you proud of?" />
+          <div class="eco-form-foot">
+            <label class="btn btn-cream btn-xs eco-file-label">
+              <input id="vaultMediaInput" type="file" accept="image/*,video/*,.pdf,.ppt,.pptx" hidden />
+              <span id="vaultMediaName">📎 Certificate, Photo, Slides, or Video</span>
+            </label>
+            <button type="submit" class="btn btn-yellow btn-sm">🏆 SAVE TO VAULT (+20 XP)</button>
+          </div>
+        </form>
+        <div class="eco-toolbar-row">
+          <div id="vaultFilterStrip" class="eco-filter-strip"></div>
+          <div class="eco-view-pills">
+            <button type="button" class="mini-btn active" data-vault-view="gallery">🏆 Gallery</button>
+            <button type="button" class="mini-btn" data-vault-view="timeline">🕒 Timeline</button>
+          </div>
+        </div>
+        <div id="vaultContentArea"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. FLUX TOGETHER MODAL (MINT GREEN #D9F9EC) -->
+  <div id="togetherModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="togetherModalTitle">
+    <div class="modal-sheet card-brutal eco-modal eco-modal-mint">
+      <div class="modal-header eco-head-mint">
+        <div>
+          <span class="step-stamp">REAL-TIME SHARED DESK</span>
+          <h2 id="togetherModalTitle">🤝 Flux Together — Collaborative Desk</h2>
+        </div>
+        <button id="closeTogetherBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <div class="together-room-bar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge-brutal">ROOM: <strong id="togetherRoomBadge">FLUX-0000</strong></span>
+            <input id="togetherMemberInput" class="ask-prompt-input" style="max-width:150px;" type="text" placeholder="Your name" />
+            <button id="togetherCopyInviteBtn" class="btn btn-lime btn-xs" type="button">🔗 COPY INVITE LINK</button>
+            <button id="togetherNewRoomBtn" class="mini-btn" type="button">+ NEW ROOM</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input id="togetherJoinInput" class="ask-prompt-input" style="max-width:155px;" type="text" placeholder="Enter code FLUX-..." />
+            <button id="togetherJoinBtn" class="mini-btn" type="button">JOIN</button>
+          </div>
+        </div>
+
+        <div class="together-status-row">
+          <div id="togetherMembersStrip" class="together-members-strip"></div>
+          <div class="together-progress-wrap">
+            <span id="togetherProgressText" class="mono-meta" style="font-weight:700;">0/0 complete</span>
+            <div class="together-progress-bar"><div id="togetherProgressFill" class="together-progress-fill"></div></div>
+          </div>
+        </div>
+
+        <form id="togetherAddForm" class="eco-form-card">
+          <div class="eco-form-grid">
+            <input id="togetherNoteInput" class="ask-prompt-input" type="text" placeholder="Share an idea, sticky note, or brain dump with teammates..." required />
+            <input id="togetherAssignInput" class="ask-prompt-input" type="text" placeholder="Assign to (optional teammate)" />
+          </div>
+          <div class="eco-form-foot">
+            <span class="mono-meta">Live across open tabs + optional Firebase RTDB sync</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-cream btn-xs">📌 ADD TEAM STICKY</button>
+              <button id="fluxTogetherActionBtn" type="button" class="btn btn-lime btn-sm">🤝 FLUX TOGETHER</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="togetherCombinedOutput" class="hidden"></div>
+        <div id="togetherStickiesGrid" class="eco-list-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. FLUX REPLAY MODAL (PASTEL PINK #FFD6E8) -->
+  <div id="replayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="replayModalTitle">
+    <div class="modal-sheet card-brutal eco-modal eco-modal-pink" style="max-width:600px;">
+      <div class="modal-header eco-head-pink">
+        <div>
+          <span class="step-stamp">YOUR CREATIVE WRAPPED</span>
+          <h2 id="replayModalTitle">✨ Flux Replay — Your Story in Ideas</h2>
+        </div>
+        <button id="closeReplayBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <div class="eco-toolbar-row">
+          <div class="eco-view-pills">
+            <button type="button" class="mini-btn active" data-replay-period="week">📅 This Week</button>
+            <button type="button" class="mini-btn" data-replay-period="month">🗓️ This Month</button>
+            <button type="button" class="mini-btn" data-replay-period="year">🌟 This Year</button>
+          </div>
+          <div id="replayDotsRow" class="replay-dots"></div>
+        </div>
+        <div id="replayCardStage" class="replay-card-stage" tabindex="0"></div>
+        <div class="eco-form-foot">
+          <div style="display:flex; gap:8px;">
+            <button id="replayPrevBtn" class="btn btn-cream btn-xs" type="button">← PREV</button>
+            <button id="replayNextBtn" class="btn btn-cream btn-xs" type="button">NEXT →</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="replayShareTextBtn" class="btn btn-pastel-ice btn-xs" type="button">📤 SHARE</button>
+            <button id="replayExportPngBtn" class="btn btn-lime btn-xs" type="button">🖼️ EXPORT CARD</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. SNAP & FLUX MODAL (SKY BLUE #CFE8FF) -->
+  <div id="snapModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="snapModalTitle">
+    <div class="modal-sheet card-brutal eco-modal eco-modal-sky">
+      <div class="modal-header eco-head-sky">
+        <div>
+          <span class="step-stamp">MULTIMODAL CAPTURE</span>
+          <h2 id="snapModalTitle">📸 Snap &amp; Flux — Turn Anything Into Action</h2>
+        </div>
+        <button id="closeSnapBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <div class="snap-capture-bar">
+          <button id="snapStartCameraBtn" class="btn btn-yellow btn-xs" type="button">📷 OPEN CAMERA</button>
+          <label class="btn btn-lime btn-xs eco-file-label">
+            <input id="snapFileInput" type="file" accept="image/*" capture="environment" hidden />
+            <span>🖼️ UPLOAD PHOTO / BOARD / SKETCH</span>
+          </label>
+          <span id="snapModeBadge" class="badge-brutal">READY TO CAPTURE</span>
+        </div>
+
+        <div id="snapCameraBox" class="snap-camera-box hidden">
+          <video id="snapVideoPreview" autoplay playsinline muted></video>
+          <button id="snapCaptureFrameBtn" class="btn btn-lime btn-sm" type="button">📸 TAKE PHOTO NOW</button>
+        </div>
+
+        <div class="snap-workspace-grid">
+          <div class="snap-original-pane">
+            <span class="mono-meta" style="font-weight:700;">ORIGINAL CAPTURE (PRESERVED)</span>
+            <img id="snapOriginalImg" class="snap-preview-img hidden" alt="Captured original study image" />
+          </div>
+          <div class="snap-editor-pane">
+            <div style="display:flex; gap:8px; align-items:center; justify-content:space-between;">
+              <select id="snapKindSelect" class="select-brutal">
+                <option value="Handwritten Notes">✍️ Handwritten Notes</option>
+                <option value="Classroom Board">🏫 Classroom Board</option>
+                <option value="Textbook Page">📖 Textbook Page</option>
+                <option value="Diagram / Sketch">🕸️ Diagram or Sketch</option>
+                <option value="Screenshot">💻 Screenshot</option>
+              </select>
+              <button id="snapReanalyzeBtn" class="mini-btn" type="button">🔄 Re-Scan</button>
+            </div>
+            <input id="snapExtractedTitle" class="ask-prompt-input" type="text" placeholder="Extracted topic title (editable)..." />
+            <textarea id="snapExtractedLines" class="ask-prompt-input" rows="5" placeholder="Extracted key concepts, steps, or notes appear here — edit or add corrections freely!"></textarea>
+          </div>
+        </div>
+
+        <div class="snap-convert-strip">
+          <span class="mono-meta" style="font-weight:700;">CONVERT TO:</span>
+          <button type="button" class="btn btn-yellow btn-xs" data-snap-convert="note">📝 Editable Note</button>
+          <button type="button" class="btn btn-pastel-lilac btn-xs" data-snap-convert="mindmap">🕸️ Mind Map</button>
+          <button type="button" class="btn btn-pastel-ice btn-xs" data-snap-convert="flashcards">🃏 Flashcards</button>
+          <button type="button" class="btn btn-pastel-mint btn-xs" data-snap-convert="infographic">📊 Infographic</button>
+          <button type="button" class="btn btn-cream btn-xs" data-snap-convert="todos">✅ To-Do List</button>
+          <button type="button" class="btn btn-lime btn-xs" data-snap-convert="plan">🗺️ Project Plan</button>
+        </div>
+        <div id="snapHistoryList" class="eco-filter-strip"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTIONAL FIREBASE & GEMINI CLOUD CONFIG (PRIVACY-SAFE, SESSION KEYS ONLY) -->
+  <div id="cloudSetupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cloudSetupTitle">
+    <div class="modal-sheet card-brutal" style="max-width:520px;">
+      <div class="modal-header">
+        <div>
+          <span class="step-stamp">PRIVACY-FIRST OPTIONAL SYNC</span>
+          <h2 id="cloudSetupTitle">☁️ Cloud Sync &amp; Multimodal AI Setup</h2>
+        </div>
+        <button id="closeCloudSetupBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <p class="settings-hint" style="margin:0;">Works offline locally out of the box. To sync rooms across devices or run live Gemini Vision OCR, connect your own endpoint or session-only token (never saved into source code):</p>
+        <form id="cloudSetupForm" class="eco-form-card">
+          <label class="mono-meta" for="cloudMemberInput">Display Name</label>
+          <input id="cloudMemberInput" class="ask-prompt-input" type="text" placeholder="Explorer" />
+          <label class="mono-meta" for="cloudFirebaseInput">Firebase Realtime DB URL (optional, for multi-device rooms)</label>
+          <input id="cloudFirebaseInput" class="ask-prompt-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+          <label class="mono-meta" for="cloudProxyInput">Gemini Proxy Endpoint URL (recommended)</label>
+          <input id="cloudProxyInput" class="ask-prompt-input" type="url" placeholder="https://your-worker.example.com/vision" />
+          <label class="mono-meta" for="cloudGeminiKeyInput">Or Session-Only Gemini API Key (cleared when tab closes)</label>
+          <input id="cloudGeminiKeyInput" class="ask-prompt-input" type="password" autocomplete="off" placeholder="Optional session token..." />
+          <button type="submit" class="btn btn-lime btn-sm">💾 SAVE CLOUD PREFERENCES</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/sound.js"></script>
   <script src="js/autocorrect.js"></script>
   <script src="js/synthesizer.js"></script>
+  <script src="js/cloud_bridge.js"></script>
+  <script src="js/flux_capsule.js"></script>
+  <script src="js/flux_vault.js"></script>
+  <script src="js/flux_together.js"></script>
+  <script src="js/flux_replay.js"></script>
+  <script src="js/snap_flux.js"></script>
   <script src="js/app.js"></script>
   <script src="js/flux_agent.js"></script>
 </body>

@@ -365,8 +365,14 @@
       return fixed;
     }
 
-    // 2. Skip already-valid words, short 1-3 letter words, or intentionally capitalized names mid-sentence
-    if (DICT_SET.has(lower)) {
+    // 2. Skip already-valid words, valid regular plurals/inflections, short words, or proper names
+    const isRegularInflection =
+      (lower.endsWith('s') && DICT_SET.has(lower.slice(0, -1))) ||
+      (lower.endsWith('es') && DICT_SET.has(lower.slice(0, -2))) ||
+      (lower.endsWith('ed') && (DICT_SET.has(lower.slice(0, -2)) || DICT_SET.has(lower.slice(0, -1)))) ||
+      (lower.endsWith('ing') && (DICT_SET.has(lower.slice(0, -3)) || DICT_SET.has(`${lower.slice(0, -3)}e`)));
+
+    if (DICT_SET.has(lower) || isRegularInflection) {
       if (isSentenceStart && word[0] !== word[0].toUpperCase()) {
         return word.charAt(0).toUpperCase() + word.slice(1);
       }

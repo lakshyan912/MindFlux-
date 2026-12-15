@@ -283,6 +283,7 @@
     const chipsEl = document.getElementById('fluxAgentChips');
     const form = document.getElementById('fluxAgentForm');
     const input = document.getElementById('fluxAgentInput');
+    const micBtn = document.getElementById('fluxAgentMicBtn');
     const launcherArt = document.getElementById('fluxBotLauncherArt');
     const headerArt = document.getElementById('fluxBotHeaderArt');
     const statusLabel = document.getElementById('fluxBotStatusLabel');
@@ -377,6 +378,8 @@
         bridge.openModal('breathe');
       } else if (act.type === 'openSettings') {
         bridge.openModal('settings');
+      } else if (act.type === 'openEco') {
+        bridge.openModal(act.value);
       } else if (act.type === 'view') {
         bridge.setView(act.value);
       }
@@ -420,7 +423,18 @@
         };
       }
 
-      // 2. Direct Add Sticky / Big Note commands
+      // 2. Direct Add Sticky / Big Note / Reminder commands
+      const remindCmd = q.match(/^(?:remind\s+me\s+(?:to\s+)?|add\s+a?\s*reminder\s*(?:to|for)?\s+)(.+)$/i);
+      if (remindCmd && bridge && typeof bridge.addReminder === 'function') {
+        const cleanRem = global.MindfluxEngine && typeof global.MindfluxEngine.polishTitle === 'function'
+          ? global.MindfluxEngine.polishTitle(remindCmd[1].trim())
+          : remindCmd[1].trim();
+        bridge.addReminder(cleanRem, remindCmd[1].trim());
+        return {
+          text: `🔔 Set a clean reminder for **"${cleanRem}"**!`,
+        };
+      }
+
       const stickyCmd = q.match(/^(?:add|create|make|pin|save)\s+(?:a\s+)?(?:small\s+)?sticky(?:\s+note)?\s*[:\-]?\s+(.+)$/i);
       if (stickyCmd && bridge) {
         const noteText = stickyCmd[1].trim();
@@ -477,7 +491,27 @@
         }
       }
 
-      // 5. UI / Room / Breathe commands
+      // 5. UI / Room / Breathe / Ecosystem commands
+      if (/\b(time\s*capsule|flux\s*capsule|capsule)\b/i.test(lower)) {
+        if (bridge) bridge.openModal('capsule');
+        return { text: '🪐 Opening **Flux Capsule** so you can seal or unlock ideas for the future!' };
+      }
+      if (/\b(vault|trophy|portfolio|certificate|achiev)\b/i.test(lower)) {
+        if (bridge) bridge.openModal('vault');
+        return { text: '🏆 Opening **Flux Vault** — your achievement portfolio & PDF exporter!' };
+      }
+      if (/\b(together|collaborat|shared\s*desk|invite\s*friend|teammate)\b/i.test(lower)) {
+        if (bridge) bridge.openModal('together');
+        return { text: '🤝 Opening **Flux Together** — your live collaborative desk!' };
+      }
+      if (/\b(replay|wrapped|recap|this\s*week|monthly\s*recap)\b/i.test(lower)) {
+        if (bridge) bridge.openModal('replay');
+        return { text: '✨ Launching **Flux Replay** — your swipeable creative wrapped recap!' };
+      }
+      if (/\b(snap|camera|scan\s*(?:photo|notes|board)|take\s*a?\s*photo)\b/i.test(lower)) {
+        if (bridge) bridge.openModal('snap');
+        return { text: '📸 Opening **Snap & Flux** — snap a whiteboard, page, or sketch!' };
+      }
       if (/\b(meditate|breathe|breathing|calm down|stressed|anxious)\b/i.test(lower)) {
         if (bridge) bridge.openModal('breathe');
         return {
@@ -655,6 +689,53 @@
       e.preventDefault();
       handleSubmit();
     });
+
+    if (micBtn) {
+      const SpeechRec = global.SpeechRecognition || global.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        micBtn.addEventListener('click', () => {
+          appendMessage('bot', '🎙️ Microphone voice input requires Chrome, Safari, or Edge speech support.');
+        });
+      } else {
+        const rec = new SpeechRec();
+        rec.continuous = false;
+        rec.interimResults = false;
+        rec.lang = 'en-US';
+        let listening = false;
+        const resetMic = () => {
+          listening = false;
+          micBtn.classList.remove('is-recording');
+          micBtn.textContent = '🎙️';
+          setMood('idle', 'ONLINE · READY TO HELP');
+        };
+        rec.onresult = (ev) => {
+          let spoken = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+            if (ev.results[i].isFinal) spoken += ev.results[i][0].transcript + ' ';
+          }
+          if (spoken.trim()) {
+            input.value = spoken.trim();
+            resetMic();
+            handleSubmit(spoken.trim());
+          }
+        };
+        rec.onerror = () => resetMic();
+        rec.onend = () => resetMic();
+        micBtn.addEventListener('click', () => {
+          if (global.MindfluxAudio) global.MindfluxAudio.playClick();
+          if (listening) { rec.stop(); return; }
+          try {
+            rec.start();
+            listening = true;
+            micBtn.classList.add('is-recording');
+            micBtn.textContent = '⏹';
+            setMood('thinking', 'LISTENING...');
+          } catch (_) {
+            resetMic();
+          }
+        });
+      }
+    }
 
     if (global.MindfluxAutoCorrect) {
       global.MindfluxAutoCorrect.attach(input, {

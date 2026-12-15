@@ -222,7 +222,7 @@
 
       for (const part of sentenceParts) {
         const pivots = part
-          .split(/\s+(?:and also|oh and|also gotta|also need to|plus|and then)\s+/i)
+          .split(/\s+(?:and also|oh and|also gotta|also need to|plus|and then|then also)\s+|,\s+(?=(?:also|then|remind|make|set|add|go|buy|finish|study|read|write|call|email|text|clean|pack|feed|bring)\b)/i)
           .map((s) => s.trim())
           .filter(Boolean);
 
@@ -243,20 +243,58 @@
   }
 
   function splitPairedActions(text) {
-    const match = text.match(/^(.{12,}?)(?:,\s*|\s+)and\s+([a-z]+\s+.{6,})$/i);
-    if (!match) return [text];
-    const secondFirstWord = match[2].trim().split(/\s+/)[0].toLowerCase();
-    if (ACTION_VERBS.includes(secondFirstWord)) {
-      return [match[1].trim(), match[2].trim()];
+    const out = [];
+    let rest = text.trim();
+    const pairRx = /^(.{10,}?)(?:,\s*|\s+)and\s+(?:to\s+)?([a-z]+\s+.{4,})$/i;
+    for (let i = 0; i < 4; i += 1) {
+      const match = rest.match(pairRx);
+      if (!match) break;
+      const secondPart = match[2].trim();
+      const secondFirstWord = secondPart.split(/\s+/)[0].toLowerCase();
+      if (!ACTION_VERBS.includes(secondFirstWord) && !/^(?:remind|remember|go|study|practice|prepare|pack|pick|bring)\b/i.test(secondPart)) {
+        break;
+      }
+      out.push(match[1].trim());
+      rest = secondPart;
     }
-    return [text];
+    out.push(rest);
+    return out;
+  }
+
+  function cleanGrammarAndCase(text) {
+    let out = String(text || '').trim().replace(/\s+/g, ' ');
+    const quickFixes = [
+      [/\bteh\b/gi, 'the'],
+      [/\badn\b/gi, 'and'],
+      [/\bremidner\b|\bremainder\b/gi, 'reminder'],
+      [/\bhomewrk\b|\bhomewrok\b/gi, 'homework'],
+      [/\bprioty\b/gi, 'priority'],
+      [/\bi\b/g, 'I'],
+      [/\bim\b/gi, "I'm"],
+      [/\bdont\b/gi, "don't"],
+      [/\bcant\b/gi, "can't"],
+      [/\bwont\b/gi, "won't"],
+      [/\bdidnt\b/gi, "didn't"],
+      [/\bdoesnt\b/gi, "doesn't"],
+      [/\b(\w+)\s+\1\b/gi, '$1'],
+    ];
+    for (const [rx, rep] of quickFixes) {
+      out = out.replace(rx, rep);
+    }
+    out = out.replace(/^(?:to|and|so|also|then)\s+/i, '');
+    out = out.replace(/[,;:\s]+(?:and|to|at|for|with)?$/i, '');
+    out = out.replace(/[.!]+$/g, '').trim();
+    if (!out) return '';
+    return out.charAt(0).toUpperCase() + out.slice(1);
   }
 
   function stripActionFluff(text) {
-    let out = text.trim();
+    let out = cleanGrammarAndCase(text);
     const prefixes = [
-      /^(?:ok|okay|ugh|oh|wait|hey|man|so)[,\s]+/i,
-      /^(?:i\s+)?(?:really\s+)?(?:need to|have to|gotta|got to|must|should|want to|wanna)\s+/i,
+      /^(?:ok|okay|ugh|oh|wait|hey|man|so|please|plz)[,\s]+/i,
+      /^(?:make|create|add|set|put|schedule)\s+(?:a\s+|an\s+)?reminder\s*(?:for|about|to|:)?\s*/i,
+      /^(?:remind\s+me)\s*(?:to|about|for|that|:)?\s*/i,
+      /^(?:i\s+)?(?:really\s+)?(?:need to|have to|gotta|got to|must|should|want to|wanna|am going to|going to)\s+/i,
       /^(?:don'?t forget to|remember to|make sure to|try to)\s+/i,
       /^(?:also|then|next)[,\s]+/i,
     ];
@@ -271,8 +309,7 @@
         }
       }
     }
-    out = out.replace(/[!]+$/g, '').replace(/\.+$/g, '').trim();
-    return out.charAt(0).toUpperCase() + out.slice(1);
+    return cleanGrammarAndCase(out) || cleanGrammarAndCase(text);
   }
 
   function detectTheme(text) {
@@ -310,7 +347,8 @@
     }
 
     let actionScore = 0;
-    if (/\b(?:need to|have to|gotta|got to|must|remember to|don'?t forget|make sure|ping|email|call|text|fix|ship|book|buy|clean|record|message|reply|test|update|sketch)\b/i.test(lower)) {
+    const actionScoreHints = /\b(?:remind|reminder|need to|have to|gotta|got to|must|remember to|don'?t forget|make sure|ping|email|call|text|fix|ship|book|buy|clean|record|message|reply|test|update|sketch|finish|study|practice)\b/i;
+    if (actionScoreHints.test(lower)) {
       actionScore += 3;
     }
     if (/\b(?:today|tonight|tomorrow|noon|before|friday|saturday|sunday|thursday|5pm|morning|5 minutes)\b/i.test(lower)) {
@@ -617,9 +655,49 @@
     return steps;
   }
 
+  function extractCleanReminderTitle(title, timeCue) {
+    let clean = stripActionFluff(title);
+    if (timeCue) {
+      const escCue = timeCue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const strippedCue = clean
+        .replace(new RegExp(`\\s*(?:by|at|on|before|for|until|around)?\\s*\\b${escCue}\\b\\s*`, 'i'), ' ')
+        .trim();
+      if (strippedCue.length >= 4) clean = strippedCue;
+    }
+    clean = cleanGrammarAndCase(clean);
+    if (clean.length > 72) {
+      clean = `${clean.slice(0, 69).trim()}…`;
+    }
+    return clean;
+  }
+
+  function inferSuggestedMinutes(text, timeCue) {
+    const lower = text.toLowerCase();
+    const clockMatch = (timeCue || lower).match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+    if (clockMatch) {
+      let hr = Number(clockMatch[1]) % 12;
+      if (clockMatch[3].toLowerCase() === 'pm') hr += 12;
+      const min = Number(clockMatch[2] || 0);
+      const now = new Date();
+      const target = new Date(now);
+      target.setHours(hr, min, 0, 0);
+      if (lower.includes('tomorrow') || target.getTime() <= now.getTime() + 60000) {
+        target.setDate(target.getDate() + 1);
+      }
+      return Math.max(5, Math.round((target.getTime() - now.getTime()) / 60000));
+    }
+    const inMinMatch = lower.match(/\bin\s+(\d{1,3})\s*(?:mins?|minutes?)\b/);
+    if (inMinMatch) return Math.max(5, Number(inMinMatch[1]));
+    const inHrMatch = lower.match(/\bin\s+(\d{1,2})\s*(?:hrs?|hours?)\b/);
+    if (inHrMatch) return Math.max(15, Number(inHrMatch[1]) * 60);
+    if (lower.includes('tomorrow') || lower.includes('morning')) return 720;
+    if (lower.includes('tonight')) return 180;
+    return 30;
+  }
+
   function detectTimePlaceThingPrompts(actions) {
-    const timeRe = /\b(today|tonight|tomorrow|noon|morning|evening|afternoon|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|next week|\d{1,2}(?::\d{2})?\s?(?:am|pm)|before\s+\w+)\b/i;
-    const placeRe = /\b(at\s+(?:the\s+)?[a-z0-9]{3,20}|dentist|doctor|gym|office|studio|airport|station|cafe|coffee shop|store|clinic|library|school|home)\b/i;
+    const timeRe = /\b(today|tonight|tomorrow|noon|morning|evening|afternoon|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|next week|in\s+\d+\s*(?:mins?|minutes?|hrs?|hours?)|\d{1,2}(?::\d{2})?\s?(?:am|pm)|before\s+\w+)\b/i;
+    const placeRe = /\b(at\s+(?:the\s+)?(?![0-9]{1,2}(?::[0-9]{2})?\s?(?:am|pm)\b|noon\b|midnight\b|night\b)[a-z][a-z0-9\s-]{2,18}|dentist|doctor|gym|office|studio|airport|station|cafe|coffee shop|store|clinic|library|school|home)\b/i;
     const thingRe = /\b(buy|book|bring|pack|pick up|order|tickets?|espresso|groceries|invoice|figma|keys|laptop|photos|chair)\b/i;
 
     const prompts = [];
@@ -629,29 +707,30 @@
       const placeCue = text.match(placeRe)?.[0] || null;
       const thingCue = text.match(thingRe)?.[0] || null;
 
-      if (!timeCue && !placeCue && !thingCue) continue;
+      if (!timeCue && !placeCue && !thingCue && !/\bremind(?:er)?\b/i.test(action.raw)) continue;
 
       const tags = [];
       const cues = [];
       if (timeCue) { tags.push('TIME'); cues.push(`🕒 ${timeCue}`); }
-      if (placeCue) { tags.push('PLACE'); cues.push(`📍 ${placeCue}`); }
+      if (placeCue) { tags.push('PLACE'); cues.push(`📍 ${placeCue.trim()}`); }
       if (thingCue && tags.length < 2) { tags.push('ITEM'); cues.push(`🎒 ${thingCue}`); }
+      if (!tags.length) { tags.push('REMINDER'); cues.push('⏰ Reminder'); }
 
+      const cleanReminderTitle = extractCleanReminderTitle(action.title, timeCue);
       const kindLabel = tags.join(' • ');
-      const cueSummary = cues.join('  ');
+      const cueSummary = cues.join(' ');
       let question = '';
       if (timeCue && placeCue) {
-        question = `Oooh! I spotted a time & place (${cueSummary}) for "${action.title}". Want me to set a reminder alarm so you don't forget?`;
+        question = `I spotted a time and place (${cueSummary}) for "${cleanReminderTitle}". Want to set a reminder for it?`;
       } else if (timeCue) {
-        question = `This has an exact time (${cueSummary}) — want a reminder countdown on your Quest Board?`;
+        question = `This has a specific time (${cueSummary}) for "${cleanReminderTitle}". Want to schedule a reminder?`;
       } else if (placeCue) {
-        question = `Looks like you're going somewhere (${cueSummary}) — want to add what to pack or set a reminder?`;
+        question = `Looks like a trip or location (${cueSummary}) for "${cleanReminderTitle}". Want a reminder or checklist?`;
       } else {
-        question = `I spotted something important (${cueSummary}) — want to add a quick note or reminder?`;
+        question = `Want to save a clean reminder for "${cleanReminderTitle}"?`;
       }
 
-      const lower = text.toLowerCase();
-      const suggestedMinutes = (lower.includes('tomorrow') || lower.includes('morning')) ? 720 : (lower.includes('tonight') ? 180 : 30);
+      const suggestedMinutes = inferSuggestedMinutes(text, timeCue);
 
       prompts.push({
         id: uid('ask'),
@@ -660,7 +739,7 @@
         kindLabel,
         detectedCue: cueSummary,
         question,
-        originalTitle: action.title,
+        originalTitle: cleanReminderTitle,
         suggestedMinutes,
         resolved: false,
       });
@@ -786,6 +865,7 @@
     mintSparkBooster,
     buildMindmap,
     buildFlowchart,
+    polishTitle: stripActionFluff,
     uid,
   };
 })(window);

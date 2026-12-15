@@ -118,6 +118,7 @@
     stickies: [],
     deskPositions: {},
     zCounter: 10,
+    activityLog: [],
     timer: {
       duration: SPRINT_SECONDS,
       remaining: SPRINT_SECONDS,
@@ -125,6 +126,22 @@
       intervalId: null,
     },
   };
+
+  let capsuleApi = null;
+  let vaultApi = null;
+  let togetherApi = null;
+  let replayApi = null;
+  let snapApi = null;
+
+  function recordActivity(kind, label) {
+    if (!Array.isArray(state.activityLog)) state.activityLog = [];
+    state.activityLog.unshift({
+      kind: String(kind || 'event'),
+      label: String(label || '').slice(0, 80),
+      at: Date.now(),
+    });
+    if (state.activityLog.length > 400) state.activityLog.length = 400;
+  }
 
   const el = {
     seasonCanvas: document.getElementById('seasonCanvas'),
@@ -341,6 +358,7 @@
         stickies: state.stickies,
         onboardingDone: state.onboardingDone,
         deskPositions: state.deskPositions,
+        activityLog: (state.activityLog || []).slice(0, 400),
       }));
     } catch (_) {}
   }
@@ -382,6 +400,9 @@
       }
       state.onboardingDone = Boolean(saved.onboardingDone);
       state.deskPositions = saved.deskPositions || {};
+      if (Array.isArray(saved.activityLog)) {
+        state.activityLog = saved.activityLog;
+      }
     } catch (_) {}
   }
 
@@ -490,6 +511,14 @@
       el.noteBodyInput,
       el.remTitleInput,
       el.remNoteInput,
+      document.getElementById('capsuleTitleInput'),
+      document.getElementById('capsuleBodyInput'),
+      document.getElementById('capsuleFutureNoteInput'),
+      document.getElementById('vaultTitleInput'),
+      document.getElementById('vaultLessonInput'),
+      document.getElementById('togetherNoteInput'),
+      document.getElementById('snapExtractedTitle'),
+      document.getElementById('snapExtractedLines'),
     ].filter(Boolean);
 
     fields.forEach((field) => {
@@ -650,6 +679,10 @@
     state.result = Engine.synthesize(text);
     state.pressCount += 1;
     state.xp += 10;
+    recordActivity('press', text.split('\n')[0]);
+    if (capsuleApi && typeof capsuleApi.checkConnectionsForText === 'function') {
+      capsuleApi.checkConnectionsForText(text);
+    }
     state.activeTheme = 'ALL';
     state.deskPositions = {};
 
@@ -887,11 +920,13 @@
 
     if (item.done) {
       state.xp += 15;
+      recordActivity('mission_done', item.title);
       AudioFX.playPop();
       if (state.result.actions.length > 0 && state.result.actions.every((a) => a.done)) {
         AudioFX.playVictory();
         launchConfetti(34);
         showToast('🚀 ALL ACTIONS CLEARED! +15 XP');
+        if (vaultApi) vaultApi.suggestSaveCompleted(item.title);
       } else {
         showToast('✅ +15 XP!');
       }
@@ -2094,37 +2129,6 @@
     breatheInterval = setInterval(applyPhase, 4000);
   }
 
-  function downloadCalendarICS(title, note, minutesFromNow) {
-    const start = new Date(Date.now() + (minutesFromNow || 30) * 60000);
-    const end = new Date(start.getTime() + 30 * 60000);
-    const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    const summary = note ? `${title} (${note})` : title;
-    const ics = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Mindflux//Study Desk//EN',
-      'BEGIN:VEVENT',
-      `UID:${Engine.uid('mf')}@mindflux.local`,
-      `DTSTAMP:${fmt(new Date())}`,
-      `DTSTART:${fmt(start)}`,
-      `DTEND:${fmt(end)}`,
-      `SUMMARY:${summary.replace(/\n/g, ' ')}`,
-      'DESCRIPTION:Scheduled from Mindflux Brain Dump Studio',
-      'END:VEVENT',
-      'END:VCALENDAR',
-    ].join('\r\n');
-
-    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'mindflux-reminder.ics';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
   function toLocalDatetimeValue(d) {
     const dt = d instanceof Date ? d : new Date(d);
     const pad = (n) => String(n).padStart(2, '0');
@@ -2224,6 +2228,10 @@
       </div>
       <p class="ask-prompt-question">${escapeHtml(cur.question)}</p>
       <div class="ask-datetime-row">
+        <label class="ask-datetime-label" for="askTitleInput">🔔 REMINDER TITLE:</label>
+        <input id="askTitleInput" class="ask-prompt-input" type="text" value="${escapeHtml(cur.originalTitle)}" maxlength="90" />
+      </div>
+      <div class="ask-datetime-row">
         <label class="ask-datetime-label" for="askDateTimeInput">🗓️ EXACT DATE &amp; TIME:</label>
         <input id="askDateTimeInput" class="ask-prompt-input ask-datetime-input" type="datetime-local" value="${toLocalDatetimeValue(defaultDate)}" />
         <div class="ask-quick-pills">
@@ -2236,13 +2244,14 @@
       <input id="askDetailInput" class="ask-prompt-input" type="text" placeholder="Optional: exact address, link, or extra detail..." maxlength="120" />
       <div class="ask-prompt-actions">
         <button id="askRemindBtn" type="button" class="btn btn-lime btn-xs">🔔 SET EXACT REMINDER</button>
-        <button id="askCalendarBtn" type="button" class="btn btn-pastel-ice btn-xs">📅 ADD .ICS</button>
         <button id="askSprintBtn" type="button" class="btn btn-yellow btn-xs">⚡ SPRINT NOW</button>
         <button id="askKeepBtn" type="button" class="btn btn-cream btn-xs">✓ KEEP</button>
       </div>
     `;
 
     const dateInput = document.getElementById('askDateTimeInput');
+    const titleInput = document.getElementById('askTitleInput');
+    const getCleanTitle = () => (titleInput?.value.trim() || cur.originalTitle);
     const getNote = () => document.getElementById('askDetailInput')?.value.trim() || '';
     const getTargetDate = () => {
       const val = dateInput?.value;
@@ -2250,7 +2259,6 @@
       if (parsed && !Number.isNaN(parsed.getTime())) return parsed;
       return new Date(Date.now() + (cur.suggestedMinutes || 30) * 60000);
     };
-    const getMinsFromNow = () => Math.max(5, Math.round((getTargetDate().getTime() - Date.now()) / 60000));
 
     el.askPromptSection.querySelectorAll('[data-quick-mins]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2277,22 +2285,8 @@
 
     document.getElementById('askRemindBtn')?.addEventListener('click', () => {
       AudioFX.playPop();
+      cur.originalTitle = getCleanTitle();
       scheduleWebReminder(cur, getTargetDate(), getNote());
-    });
-
-    document.getElementById('askCalendarBtn')?.addEventListener('click', () => {
-      AudioFX.playPop();
-      const note = getNote();
-      if (note) {
-        const act = state.result?.actions.find((a) => a.id === cur.actionId);
-        if (act) act.title = `${act.title} (${note})`;
-      }
-      downloadCalendarICS(cur.originalTitle, note, getMinsFromNow());
-      cur.resolved = true;
-      state.xp += 5;
-      saveState();
-      renderAll();
-      showToast('📅 Calendar .ics file downloaded (+5 XP)!');
     });
 
     document.getElementById('askSprintBtn')?.addEventListener('click', () => {
@@ -2571,7 +2565,13 @@
         const item = state.stickies.find((s) => s.id === btn.dataset.deskDone);
         if (!item) return;
         item.done = !item.done;
-        if (item.done) state.xp += 4;
+        if (item.done) {
+          state.xp += 4;
+          recordActivity('desk_done', item.text || 'Note');
+          if ((item.isBigNote || item.isPriority) && vaultApi && item.text) {
+            vaultApi.suggestSaveCompleted(item.text);
+          }
+        }
         saveState();
         renderAll();
         showToast(item.done ? '✅ Checked off (+4 XP)!' : 'Reopened desk item');
@@ -2695,9 +2695,10 @@
   }
 
   function setupVoiceInput() {
+    if (!el.voiceBtn) return;
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      el.voiceBtn.addEventListener('click', () => showToast('Voice dictation needs Chrome/Safari/Edge mic support.'));
+      el.voiceBtn.addEventListener('click', () => showToast('🎙️ Mic needs Chrome, Safari, or Edge speech support.'));
       return;
     }
     const recognition = new SpeechRec();
@@ -2711,17 +2712,27 @@
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         if (event.results[i].isFinal) transcript += event.results[i][0].transcript + ' ';
       }
-      if (transcript.trim()) {
+      if (transcript.trim() && el.dumpInput) {
         const sep = el.dumpInput.value && !el.dumpInput.value.endsWith('\n') ? '\n' : '';
         el.dumpInput.value += sep + transcript.trim();
         state.rawText = el.dumpInput.value;
         updateWordCounter();
       }
     };
+    recognition.onerror = (event) => {
+      recording = false;
+      el.voiceBtn.classList.remove('btn-recording');
+      el.voiceBtn.textContent = '🎙️ TALK TO TYPE';
+      if (event.error === 'not-allowed') {
+        showToast('🎙️ Allow microphone permission in your browser to dictate.');
+      } else if (event.error && event.error !== 'aborted') {
+        showToast(`🎙️ Mic stopped (${event.error})`);
+      }
+    };
     recognition.onend = () => {
       recording = false;
       el.voiceBtn.classList.remove('btn-recording');
-      el.voiceBtn.textContent = '🎙️ VOICE';
+      el.voiceBtn.textContent = '🎙️ TALK TO TYPE';
     };
     el.voiceBtn.addEventListener('click', () => {
       AudioFX.playClick();
@@ -2730,8 +2741,11 @@
         recognition.start();
         recording = true;
         el.voiceBtn.classList.add('btn-recording');
-        el.voiceBtn.textContent = '⏹ STOP';
-      } catch (_) {}
+        el.voiceBtn.textContent = '⏹ STOP MIC';
+        showToast('🎙️ Listening — speak your ideas!');
+      } catch (_) {
+        showToast('🎙️ Could not start microphone.');
+      }
     });
   }
 
@@ -3712,15 +3726,22 @@
         const actions = (state.result && state.result.actions) || [];
         const stickiesCount = state.stickies.filter((s) => !s.isBigNote).length;
         const bigNotesCount = state.stickies.filter((s) => Boolean(s.isBigNote)).length;
+        const doneStickiesCount = state.stickies.filter((s) => s.done).length;
         const pendingReminders = (state.reminders || []).filter((r) => !r.done);
+        const doneRemindersCount = (state.reminders || []).filter((r) => r.done).length;
         return {
           xp: state.xp,
           rank: getRankTitle(state.xp),
           stickiesCount,
           bigNotesCount,
+          doneStickiesCount,
           missionsTotal: actions.length,
           missionsDone: actions.filter((a) => a.done).length,
           pendingReminders,
+          doneRemindersCount,
+          unfinishedMissions: actions.filter((a) => !a.done).map((a) => a.title),
+          topKeywords: (state.result && state.result.keywords) || [],
+          activityLog: state.activityLog || [],
           ambientTrack: state.settings.ambientTrack || 'off',
         };
       },
@@ -3729,6 +3750,38 @@
       },
       onAutoCorrected(from, to) {
         showToast(`✍️ Auto-corrected "${from}" → "${to}"`);
+      },
+      awardXp(points, label) {
+        const val = Number(points) || 0;
+        if (val > 0) state.xp += val;
+        if (label) showToast(`⭐ +${val} XP — ${label}`);
+        saveState();
+        renderTopStats();
+      },
+      recordActivity(kind, label) {
+        recordActivity(kind, label);
+        saveState();
+      },
+      showToast(msg) {
+        showToast(msg);
+      },
+      copyText(text, msg) {
+        copyText(text, msg);
+      },
+      addReminder(cleanTitle, rawHint) {
+        const res = addReminderRecord({
+          emoji: '🔔',
+          title: cleanTitle,
+          note: '',
+          dueAt: new Date(Date.now() + 60 * 60000),
+        });
+        if (res.added) {
+          recordActivity('reminder_added', cleanTitle);
+          state.xp += 5;
+          saveState();
+          renderAll();
+        }
+        return res;
       },
       addNote(rawText, isBig) {
         const clean = String(rawText || '').trim();
@@ -3751,6 +3804,7 @@
           isBigNote: Boolean(isBig),
           done: false,
         });
+        recordActivity('sticky', title);
         state.xp += 5;
         saveState();
         renderAll();
@@ -3788,8 +3842,49 @@
         if (kind === 'breathe' && el.breatheBtn) el.breatheBtn.click();
         else if (kind === 'ambient' && el.ambientBtn) el.ambientBtn.click();
         else if (kind === 'settings' && el.settingsBtn) el.settingsBtn.click();
+        else if (kind === 'capsule' && capsuleApi) capsuleApi.openModal();
+        else if (kind === 'vault' && vaultApi) vaultApi.openModal('');
+        else if (kind === 'together' && togetherApi) togetherApi.openModal();
+        else if (kind === 'replay' && replayApi) replayApi.openModal();
+        else if (kind === 'snap' && snapApi) snapApi.openModal(false);
       },
     };
+  }
+
+  function setupCloudModal() {
+    const openBtn = document.getElementById('cloudSetupBtn');
+    const modal = document.getElementById('cloudSetupModal');
+    const closeBtn = document.getElementById('closeCloudSetupBtn');
+    const form = document.getElementById('cloudSetupForm');
+    const memberIn = document.getElementById('cloudMemberInput');
+    const fbIn = document.getElementById('cloudFirebaseInput');
+    const proxyIn = document.getElementById('cloudProxyInput');
+    const keyIn = document.getElementById('cloudGeminiKeyInput');
+    if (!openBtn || !modal || !form || !window.MindfluxCloud) return;
+
+    openBtn.addEventListener('click', () => {
+      const cfg = window.MindfluxCloud.getCloudConfig();
+      if (memberIn) memberIn.value = cfg.memberName || 'Explorer';
+      if (fbIn) fbIn.value = cfg.firebaseDbUrl || '';
+      if (proxyIn) proxyIn.value = cfg.aiProxyUrl || '';
+      if (keyIn) keyIn.value = cfg.sessionGeminiKey || '';
+      modal.classList.remove('hidden');
+      AudioFX.playClick();
+    });
+    closeBtn?.addEventListener('click', () => modal.classList.add('hidden'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.MindfluxCloud.saveCloudConfig({
+        memberName: memberIn?.value,
+        firebaseDbUrl: fbIn?.value,
+        aiProxyUrl: proxyIn?.value,
+        sessionGeminiKey: keyIn?.value,
+      });
+      modal.classList.add('hidden');
+      AudioFX.playPop();
+      showToast('☁️ Cloud & AI preferences saved safely!');
+    });
   }
 
   function init() {
@@ -3801,6 +3896,24 @@
     updateWordCounter();
     renderAll();
     exposeAgentBridge();
+    if (window.MindfluxCapsule) capsuleApi = window.MindfluxCapsule.init();
+    if (window.MindfluxVault) vaultApi = window.MindfluxVault.init();
+    if (window.MindfluxTogether) togetherApi = window.MindfluxTogether.init();
+    if (window.MindfluxReplay) replayApi = window.MindfluxReplay.init();
+    if (window.MindfluxSnap) snapApi = window.MindfluxSnap.init();
+    setupCloudModal();
+    applyAutoCorrect();
+
+    let capMatchTimer = null;
+    if (el.dumpInput && capsuleApi) {
+      el.dumpInput.addEventListener('input', () => {
+        clearTimeout(capMatchTimer);
+        capMatchTimer = setTimeout(() => {
+          capsuleApi.checkConnectionsForText(el.dumpInput.value);
+        }, 280);
+      });
+    }
+
     if (!state.onboardingDone) {
       openOnboarding(0);
     }
