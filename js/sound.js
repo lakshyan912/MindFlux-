@@ -224,8 +224,40 @@
         startFilteredNoise('white', 'bandpass', 2400, 0.9, 0.14);
       } else if (trackId === 'white') {
         startFilteredNoise('white', 'lowpass', 4200, 0.5, 0.55);
+      } else if (trackId === 'pink') {
+        startFilteredNoise('pink', 'lowpass', 1800, 0.55, 0.72);
       } else if (trackId === 'brown') {
         startFilteredNoise('brown', 'lowpass', 460, 0.7, 1.15);
+      } else if (trackId === 'forest') {
+        const { flt } = startFilteredNoise('pink', 'bandpass', 580, 0.85, 0.48);
+        const breezeLfo = ctx.createOscillator();
+        const breezeGain = ctx.createGain();
+        breezeLfo.frequency.value = 0.16;
+        breezeGain.gain.value = 220;
+        breezeLfo.connect(breezeGain);
+        breezeGain.connect(flt.frequency);
+        breezeLfo.start(0);
+        this.ambientNodes.push(breezeLfo, breezeGain);
+        const chimeNotes = [523.25, 587.33, 659.25, 783.99, 880.0];
+        const playChime = () => {
+          if (!this.ambientActive || this.ambientTrack !== 'forest') return;
+          const now = ctx.currentTime;
+          const freq = chimeNotes[Math.floor(Math.random() * chimeNotes.length)];
+          const osc = ctx.createOscillator();
+          const cg = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          cg.gain.setValueAtTime(0.001, now);
+          cg.gain.linearRampToValueAtTime(0.055, now + 0.04);
+          cg.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+          osc.connect(cg);
+          cg.connect(master);
+          osc.start(now);
+          osc.stop(now + 1.85);
+        };
+        playChime();
+        const chimeTimer = setInterval(playChime, 2900);
+        this.ambientTimers.push(chimeTimer);
       } else if (trackId === 'ocean') {
         const { flt, g } = startFilteredNoise('pink', 'lowpass', 520, 0.8, 0.85);
         const lfo = ctx.createOscillator();

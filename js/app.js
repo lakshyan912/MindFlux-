@@ -41,12 +41,14 @@
 
   const AMBIENT_TRACKS = [
     { id: 'off', icon: '🔇', label: 'Off (Quiet)', desc: 'Pause background audio' },
-    { id: 'fire', icon: '🔥', label: 'Fireplace', desc: 'Warm crackling campfire' },
+    { id: 'lofi', icon: '☕', label: 'Lofi Chords', desc: 'Dreamy synth & vinyl' },
+    { id: 'fire', icon: '🔥', label: 'Fire Noise', desc: 'Warm crackling campfire' },
     { id: 'white', icon: '🌫️', label: 'White Noise', desc: 'Crisp smooth focus wash' },
+    { id: 'pink', icon: '🌸', label: 'Relaxing Noise', desc: 'Soft warm pink hush' },
     { id: 'brown', icon: '🌊', label: 'Brown Noise', desc: 'Deep warm low rumble' },
     { id: 'rain', icon: '🌧️', label: 'Raindrops', desc: 'Cozy window rain' },
     { id: 'ocean', icon: '🏖️', label: 'Ocean Waves', desc: 'Gentle rolling tides' },
-    { id: 'lofi', icon: '☕', label: 'Lofi Chords', desc: 'Dreamy synth & vinyl' },
+    { id: 'forest', icon: '🌲', label: 'Relaxing Forest', desc: 'Soft breeze & chimes' },
   ];
 
   const SEASON_OPTIONS = [
@@ -152,6 +154,7 @@
     ambientOptionsGrid: document.getElementById('ambientOptionsGrid'),
     ambientVolumeSlider: document.getElementById('ambientVolumeSlider'),
     ambientVolumePct: document.getElementById('ambientVolumePct'),
+    ambientNextBtn: document.getElementById('ambientNextBtn'),
     settingsBtn: document.getElementById('settingsBtn'),
     exportMdBtn: document.getElementById('exportMdBtn'),
     colorLegendStrip: document.getElementById('colorLegendStrip'),
@@ -552,7 +555,7 @@
     const playing = AudioFX.ambientActive && AudioFX.ambientTrack !== 'off';
     const meta = AMBIENT_TRACKS.find((t) => t.id === AudioFX.ambientTrack);
     el.ambientBtn.classList.toggle('btn-ambient-on', playing);
-    el.ambientBtn.textContent = playing && meta ? `${meta.icon} ${meta.label.toUpperCase()}` : '🎧 LOFI & SOUNDS';
+    el.ambientBtn.textContent = playing && meta ? `${meta.icon} ${meta.label.toUpperCase()} ▾` : '🎧 LOFI & SOUNDS ▾';
   }
 
   function applyAppearance() {
@@ -3171,6 +3174,21 @@
         if (el.ambientVolumePct) el.ambientVolumePct.textContent = `${val}%`;
         AudioFX.setAmbientVolume(val / 100);
         saveState();
+      });
+    }
+    if (el.ambientNextBtn) {
+      el.ambientNextBtn.addEventListener('click', () => {
+        AudioFX.playClick();
+        const playable = AMBIENT_TRACKS.filter((t) => t.id !== 'off');
+        const curIdx = playable.findIndex((t) => t.id === (AudioFX.ambientActive ? AudioFX.ambientTrack : ''));
+        const next = playable[(curIdx + 1) % playable.length];
+        const volNorm = (Number(state.settings.ambientVol) || 45) / 100;
+        const playing = AudioFX.setAmbientTrack(next.id, volNorm);
+        state.settings.ambientTrack = playing ? next.id : 'off';
+        saveState();
+        updateAmbientButton();
+        renderAmbientModal();
+        showToast(playing ? `${next.icon} ${next.label} playing!` : '🔇 Focus sound paused');
       });
     }
 
