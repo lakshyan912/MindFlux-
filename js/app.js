@@ -1,14 +1,14 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'mindflux_kids_v1';
+  const STORAGE_KEY = 'mindflux_studio_v4';
   const SPRINT_SECONDS = 15 * 60;
 
   const Engine = window.MindfluxEngine;
   const AudioFX = window.MindfluxAudio;
 
   const FONT_OPTIONS = [
-    { id: 'fredoka', label: '🎈 Kid Rounded (Fredoka)' },
+    { id: 'fredoka', label: '🎈 Rounded Studio' },
     { id: 'space', label: '🚀 Explorer Bold' },
     { id: 'mono', label: '🤖 Robot Code' },
     { id: 'clean', label: '✨ Super Clean' },
@@ -66,7 +66,7 @@
   const MOODS = [
     { label: '⚡ MEGA ENERGY', tip: 'Zoom into one fast <5 minute mission right now!' },
     { label: '🦄 CHILL MODE', tip: 'Super calm — awesome vibe for drawing Mindmaps & stickies.' },
-    { label: '☁️ DAYDREAMING', tip: 'Try 🎈 Belly Breathe or type 1 fun sentence & hit FLUX IT!' },
+    { label: '☁️ DAYDREAMING', tip: 'Try 🧘 Meditate Mind or type 1 sentence & hit FLUX IT!' },
     { label: '🚀 SUPER FOCUSED', tip: 'Mission mode ON! Set a timer and earn XP!' },
   ];
 
@@ -88,6 +88,7 @@
       table: 'warm-oak',
       board: 'whiteboard',
       season: 'auto',
+      autoCorrect: true,
       categoryColors: defaultColorsMap(),
     },
     result: null,
@@ -234,6 +235,7 @@
     categoryColorEditor: document.getElementById('categoryColorEditor'),
     resetColorsBtn: document.getElementById('resetColorsBtn'),
     soundToggleBtn: document.getElementById('soundToggleBtn'),
+    autoCorrectToggleBtn: document.getElementById('autoCorrectToggleBtn'),
     openGuideBtn: document.getElementById('openGuideBtn'),
     helpGuideBtn: document.getElementById('helpGuideBtn'),
     replayGuideBtn: document.getElementById('replayGuideBtn'),
@@ -248,6 +250,8 @@
     onboardTypedPreview: document.getElementById('onboardTypedPreview'),
     onboardPriorityChips: document.getElementById('onboardPriorityChips'),
     onboardHighlights: document.getElementById('onboardHighlights'),
+    onboardAcYesBtn: document.getElementById('onboardAcYesBtn'),
+    onboardAcNoBtn: document.getElementById('onboardAcNoBtn'),
     onboardDots: document.getElementById('onboardDots'),
     onboardOpenSettingsBtn: document.getElementById('onboardOpenSettingsBtn'),
     onboardBackBtn: document.getElementById('onboardBackBtn'),
@@ -343,6 +347,7 @@
           table: validTables.has(saved.settings.table) ? saved.settings.table : 'warm-oak',
           board: validBoards.has(saved.settings.board) ? saved.settings.board : 'whiteboard',
           season: saved.settings.season || 'auto',
+          autoCorrect: saved.settings.autoCorrect !== undefined ? Boolean(saved.settings.autoCorrect) : true,
           categoryColors: { ...defaultColorsMap(), ...(saved.settings.categoryColors || {}) },
         };
       }
@@ -454,11 +459,38 @@
     requestAnimationFrame(tick);
   }
 
+  function applyAutoCorrect() {
+    const enabled = state.settings.autoCorrect !== false;
+    const fields = [
+      el.dumpInput,
+      el.quickActionInput,
+      el.noteTitleInput,
+      el.noteBodyInput,
+      el.remTitleInput,
+      el.remNoteInput,
+    ].filter(Boolean);
+
+    fields.forEach((field) => {
+      field.spellcheck = enabled;
+      field.setAttribute('spellcheck', enabled ? 'true' : 'false');
+      field.setAttribute('autocorrect', enabled ? 'on' : 'off');
+      field.setAttribute('autocapitalize', enabled ? 'sentences' : 'off');
+    });
+
+    if (el.onboardAcYesBtn) el.onboardAcYesBtn.classList.toggle('active', enabled);
+    if (el.onboardAcNoBtn) el.onboardAcNoBtn.classList.toggle('active', !enabled);
+    if (el.autoCorrectToggleBtn) {
+      el.autoCorrectToggleBtn.textContent = enabled ? '✍️ AUTO-CORRECT: ON' : '✍️ AUTO-CORRECT: OFF';
+      el.autoCorrectToggleBtn.className = enabled ? 'btn btn-lime btn-sm' : 'btn btn-cream btn-sm';
+    }
+  }
+
   function applyAppearance() {
     document.body.dataset.font = state.settings.font;
     document.body.dataset.bg = state.settings.bg;
     document.body.dataset.table = state.settings.table || 'warm-oak';
     document.body.dataset.board = state.settings.board || 'whiteboard';
+    applyAutoCorrect();
     if (el.openTableSettingsBtn) {
       const tbl = TABLE_OPTIONS.find((t) => t.id === (state.settings.table || 'warm-oak')) || TABLE_OPTIONS[0];
       el.openTableSettingsBtn.textContent = `${tbl.label.toUpperCase()} • CHANGE`;
@@ -2813,6 +2845,27 @@
     });
     if (el.skipOnboardingBtn) el.skipOnboardingBtn.addEventListener('click', () => { AudioFX.playClick(); finishOnboarding(false); });
     if (el.skipShowcaseBtn) el.skipShowcaseBtn.addEventListener('click', stopWebShowcase);
+    if (el.onboardAcYesBtn) el.onboardAcYesBtn.addEventListener('click', () => {
+      AudioFX.playPop();
+      state.settings.autoCorrect = true;
+      applyAutoCorrect();
+      saveState();
+      showToast('✍️ Auto-Correct & Spellcheck turned ON!');
+    });
+    if (el.onboardAcNoBtn) el.onboardAcNoBtn.addEventListener('click', () => {
+      AudioFX.playClick();
+      state.settings.autoCorrect = false;
+      applyAutoCorrect();
+      saveState();
+      showToast('✍️ Auto-Correct & Spellcheck turned OFF.');
+    });
+    if (el.autoCorrectToggleBtn) el.autoCorrectToggleBtn.addEventListener('click', () => {
+      AudioFX.playClick();
+      state.settings.autoCorrect = !(state.settings.autoCorrect !== false);
+      applyAutoCorrect();
+      saveState();
+      showToast(state.settings.autoCorrect ? '✍️ Auto-Correct: ON' : '✍️ Auto-Correct: OFF');
+    });
     if (el.onboardBackBtn) el.onboardBackBtn.addEventListener('click', () => {
       AudioFX.playClick();
       state.onboardingStep = Math.max(0, state.onboardingStep - 1);
@@ -3369,6 +3422,7 @@
     if (el.onboardNextBtn) {
       el.onboardNextBtn.textContent = state.onboardingStep === ONBOARDING_STEPS.length - 1 ? '⚡ LETS FLUX IT' : 'NEXT STEP →';
     }
+    applyAutoCorrect();
   }
 
   function openOnboarding(stepIdx = 0) {

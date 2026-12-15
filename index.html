@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MINDFLUX KIDS — Awesome Idea Playground &amp; Study Desk</title>
+  <title>MINDFLUX — Interactive Study Desk &amp; Idea Playground</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
@@ -15,21 +15,21 @@
 
   <div class="ticker-bar" aria-hidden="true">
     <div class="ticker-track">
-      <span>🚀 MINDFLUX KIDS PLAYGROUND</span>
+      <span>⚡ MINDFLUX STUDIO &amp; DESK</span>
       <span>•</span>
       <span>DREAM IT, STICK IT, DO IT!</span>
       <span>•</span>
       <span>MINDMAPS • STEP PATHS • FLASH CARDS</span>
       <span>•</span>
-      <span>LEVEL UP YOUR IDEA HERO RANK</span>
+      <span>LEVEL UP YOUR CLARITY RANK</span>
       <span>•</span>
-      <span>🚀 MINDFLUX KIDS PLAYGROUND</span>
+      <span>⚡ MINDFLUX STUDIO &amp; DESK</span>
       <span>•</span>
       <span>DREAM IT, STICK IT, DO IT!</span>
       <span>•</span>
       <span>MINDMAPS • STEP PATHS • FLASH CARDS</span>
       <span>•</span>
-      <span>LEVEL UP YOUR IDEA HERO RANK</span>
+      <span>LEVEL UP YOUR CLARITY RANK</span>
     </div>
   </div>
 
@@ -37,9 +37,9 @@
     <div class="brand-lockup">
       <div class="brand-badge">
         <span class="brand-bolt">⚡</span>
-        <span class="brand-name">MINDFLUX KIDS</span>
+        <span class="brand-name">MINDFLUX</span>
       </div>
-      <p class="brand-tagline">Your awesome idea playground — turn homework &amp; cool dreams into quests, mindmaps &amp; stickies!</p>
+      <p class="brand-tagline">Interactive study desk &amp; idea playground — turn classes, projects &amp; big goals into quests, mindmaps &amp; stickies!</p>
     </div>
 
     <div class="topbar-controls">
@@ -55,8 +55,8 @@
       <button id="moodBtn" class="btn btn-cream btn-sm" type="button" title="Switch your energy vibe">
         ⚡ MEGA ENERGY
       </button>
-      <button id="breatheBtn" class="btn btn-pastel-ice btn-sm" type="button" title="Fun 4-4-4 belly breathing break">
-        🎈 BELLY BREATHE
+      <button id="breatheBtn" class="btn btn-pastel-ice btn-sm" type="button" title="Guided 4-4-4 breathing to meditate your mind">
+        🧘 MEDITATE MIND
       </button>
       <button id="twistBtn" class="btn btn-pastel-ice btn-sm" type="button" title="Roll a surprise idea twist">
         🎰 SURPRISE TWIST
@@ -251,7 +251,7 @@
               <span class="badge-brutal badge-lime">🚀 IMAGINE IT → PLAN IT!</span>
               <h2>Your brain is super fast.<br />Boring lists are slow.</h2>
               <p>
-                <strong>Mindflux Kids</strong> turns your wild ideas, homework, and weekend adventures into colorful sticky notes,
+                <strong>Mindflux</strong> turns your ideas, schoolwork, and big projects into colorful sticky notes,
                 quest missions, mindmaps, step paths &amp; flash cards!
               </p>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -508,6 +508,14 @@
         <!-- Sound toggle -->
         <div class="settings-block settings-row-between">
           <div>
+            <h3>SPELLING &amp; AUTO-CORRECT</h3>
+            <p class="settings-hint">Helpful spellcheck &amp; auto-correct suggestions while typing notes</p>
+          </div>
+          <button id="autoCorrectToggleBtn" class="btn btn-lime btn-sm" type="button">✍️ AUTO-CORRECT: ON</button>
+        </div>
+
+        <div class="settings-block settings-row-between">
+          <div>
             <h3>TACTILE CLICK &amp; PRESS SFX</h3>
             <p class="settings-hint">Mechanical clicks, hydraulic thump, and stamps</p>
           </div>
@@ -537,7 +545,7 @@
       <div class="onboard-hero">
         <div id="onboardEmoji" class="onboard-emoji">⚡</div>
         <div>
-          <div class="onboard-kicker">WELCOME TO MINDFLUX KIDS!</div>
+          <div class="onboard-kicker">WELCOME TO MINDFLUX STUDIO</div>
           <h2 id="onboardTitle">Turn Big Ideas Into Fun Quests</h2>
         </div>
       </div>
@@ -570,6 +578,16 @@
         </div>
       </div>
       <div id="onboardHighlights" class="onboard-highlights"></div>
+      <div id="onboardAutoCorrectBox" class="onboard-autocorrect-row">
+        <div class="onboard-ac-copy">
+          <strong>✍️ Want Auto-Correct &amp; Spellcheck ON?</strong>
+          <span>Helpful spelling fixes while typing notes &amp; schoolwork (you can change this anytime in Settings).</span>
+        </div>
+        <div class="onboard-ac-actions">
+          <button id="onboardAcYesBtn" type="button" class="mini-btn onboard-ac-btn active">✓ YES, ON</button>
+          <button id="onboardAcNoBtn" type="button" class="mini-btn onboard-ac-btn">NO, OFF</button>
+        </div>
+      </div>
       <div class="onboard-footer">
         <div id="onboardDots" class="onboard-dots"></div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -586,18 +604,18 @@
     <div class="modal-sheet card-brutal" style="max-width:440px; text-align:center;">
       <div class="modal-header">
         <div>
-          <span class="step-stamp">4-4-4 CALM DOWN</span>
-          <h2 id="breatheTitle">Belly Breathe &amp; Reset</h2>
+          <span class="step-stamp">4-4-4 MINDFUL RESET</span>
+          <h2 id="breatheTitle">Meditate Your Mind</h2>
         </div>
         <button id="closeBreatheBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
       </div>
       <div class="breathe-orb-wrap">
         <div id="breatheOrb" class="breathe-orb">
-          <span id="breatheIcon">🎈</span>
+          <span id="breatheIcon">🧘</span>
           <strong id="breatheLabel">BREATHE IN SLOWLY</strong>
         </div>
       </div>
-      <p class="settings-hint">Take 3 slow balloon breaths before jumping into your next awesome quest!</p>
+      <p class="settings-hint">Take three calm, slow breaths to clear mental clutter and meditate your mind before your next quest.</p>
     </div>
   </div>
 

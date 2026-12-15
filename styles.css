@@ -1968,6 +1968,47 @@ body[data-board="chalkboard"] .board-workspace-pane .empty-stage {
   padding: 10px 20px;
   font-size: 0.85rem;
 }
+.onboard-autocorrect-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  background: #fffbeb;
+  border: 1.8px solid #111111;
+  border-radius: 11px;
+}
+.onboard-ac-copy {
+  display: grid;
+  gap: 2px;
+}
+.onboard-ac-copy strong {
+  font-size: 0.86rem;
+  color: #111111;
+}
+.onboard-ac-copy span {
+  font-size: 0.74rem;
+  color: rgba(17, 17, 17, 0.72);
+}
+.onboard-ac-actions {
+  display: flex;
+  gap: 6px;
+}
+.onboard-ac-btn {
+  border-radius: 999px !important;
+  padding: 6px 12px !important;
+  font-family: var(--font-mono) !important;
+  font-weight: 700 !important;
+  background: #ffffff;
+  color: #111111;
+}
+.onboard-ac-btn.active {
+  background: var(--lime) !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
+}
 .clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;

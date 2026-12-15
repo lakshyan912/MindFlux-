@@ -1,13 +1,13 @@
-# ⚡ Mindflux Kids — Awesome Idea Playground & Study Desk
+# ⚡ Mindflux — Interactive Study Desk & Idea Playground
 
-Turn messy ideas, homework, cool drawings & big dreams into missions, mindmaps & stickies!
+Turn messy thoughts, school classes, homework, hobbies & big goals into missions, mindmaps & stickies — built for students while staying clean and useful for everyone.
 
-## 🌐 Play Live Website
+## 🌐 Open Live Website
 **https://lakshyan912.github.io/MindFlux-/**
 
-## ✨ Cool Features
-- **3 Priority Power-Ups:** Low Priority → Small Sticky Note, Medium Priority → Big Goal Note, High Priority → Hero Quest Board
+## ✨ Features
+- **3 Priority Power-Ups:** Low Priority → Sticky Note, Medium Priority → Big Note, High Priority → Hero Board
 - **Custom Desk & Physical Boards:** Classroom Whiteboard, School Chalkboard, Galaxy Neon Board, Cork Pinboard & Frost Crystal
-- **Seasonal Magic & Fun Breaks:** Auto-season Snow/Petals/Sparkles/Leaves, `🎈 Belly Breathe`, `🧃 Juice Boosts` & Star XP ranks
+- **Seasonal Magic & Mindful Resets:** Auto-season Snow/Petals/Sparkles/Leaves, `🧘 Meditate Mind`, `🧃 Juice Boosts` & Rank XP
 - **Visual Tools:** Missions Board, Virtual Sticky Desk, Mindmaps, Step Paths, Flash Cards & Posters
-- **Scheduled Reminders:** Set exact Date & Time reminders and clear completed tasks with 1 click
+- **Auto-Correct Toggle & Exact Reminders:** Choose Auto-Correct ON/OFF right during intro or Settings, and manage exact Date & Time reminders
