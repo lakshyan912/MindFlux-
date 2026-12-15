@@ -494,6 +494,16 @@
       field.setAttribute('spellcheck', enabled ? 'true' : 'false');
       field.setAttribute('autocorrect', enabled ? 'on' : 'off');
       field.setAttribute('autocapitalize', enabled ? 'sentences' : 'off');
+      if (window.MindfluxAutoCorrect) {
+        window.MindfluxAutoCorrect.attach(field, {
+          isEnabled: () => state.settings.autoCorrect !== false,
+          onCorrected: (from, to) => {
+            if (from.toLowerCase() !== to.toLowerCase()) {
+              showToast(`✍️ Auto-corrected "${from}" → "${to}"`);
+            }
+          },
+        });
+      }
     });
 
     if (el.onboardAcYesBtn) el.onboardAcYesBtn.classList.toggle('active', enabled);

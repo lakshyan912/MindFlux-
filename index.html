@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MINDFLUX — Interactive Study Desk &amp; Idea Playground</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
@@ -35,9 +37,8 @@
 
   <header class="topbar">
     <div class="brand-lockup">
-      <div class="brand-badge">
-        <span class="brand-bolt">⚡</span>
-        <span class="brand-name">MINDFLUX</span>
+      <div class="brand-logo-wrap" aria-label="MindFlux">
+        <img src="logo.png" alt="MindFlux" class="brand-logo-img" />
       </div>
       <p class="brand-tagline">Interactive study desk &amp; idea playground — turn classes, projects &amp; big goals into quests, mindmaps &amp; stickies!</p>
     </div>
@@ -667,6 +668,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/sound.js"></script>
+  <script src="js/autocorrect.js"></script>
   <script src="js/synthesizer.js"></script>
   <script src="js/app.js"></script>
 </body>
