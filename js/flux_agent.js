@@ -472,10 +472,9 @@
         { rx: /\b(fire|fireplace|campfire)\b/i, id: 'fire', name: '🔥 Fire Noise' },
         { rx: /\b(white\s*noise)\b/i, id: 'white', name: '🌫️ White Noise' },
         { rx: /\b(relaxing\s*noise|pink\s*noise)\b/i, id: 'pink', name: '🌸 Relaxing Noise' },
-        { rx: /\b(brown\s*noise)\b/i, id: 'brown', name: '🌊 Brown Noise' },
         { rx: /\b(rain|raindrops)\b/i, id: 'rain', name: '🌧️ Raindrops' },
         { rx: /\b(ocean|waves|beach)\b/i, id: 'ocean', name: '🏖️ Ocean Waves' },
-        { rx: /\b(forest|chimes|relaxing forest|trees)\b/i, id: 'forest', name: '🌲 Relaxing Forest' },
+        { rx: /\b(jungle|forest|chimes|rainforest|birds|trees)\b/i, id: 'forest', name: '🦜 Jungle Sounds' },
         { rx: /\b(lofi|lo-fi|beats|chords)\b/i, id: 'lofi', name: '☕ Lofi Chords' },
         { rx: /\b(stop|pause|mute|turn\s+off|quiet)\s+(?:sound|music|audio|noise)\b/i, id: 'off', name: '🔇 Quiet (Off)' },
       ];

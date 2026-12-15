@@ -45,10 +45,9 @@
     { id: 'fire', icon: '🔥', label: 'Fire Noise', desc: 'Warm crackling campfire' },
     { id: 'white', icon: '🌫️', label: 'White Noise', desc: 'Crisp smooth focus wash' },
     { id: 'pink', icon: '🌸', label: 'Relaxing Noise', desc: 'Soft warm pink hush' },
-    { id: 'brown', icon: '🌊', label: 'Brown Noise', desc: 'Deep warm low rumble' },
     { id: 'rain', icon: '🌧️', label: 'Raindrops', desc: 'Cozy window rain' },
     { id: 'ocean', icon: '🏖️', label: 'Ocean Waves', desc: 'Gentle rolling tides' },
-    { id: 'forest', icon: '🌲', label: 'Relaxing Forest', desc: 'Soft breeze & chimes' },
+    { id: 'forest', icon: '🦜', label: 'Jungle Sounds', desc: 'Tropical birds & rainforest' },
   ];
 
   const SEASON_OPTIONS = [
@@ -132,6 +131,8 @@
   let togetherApi = null;
   let replayApi = null;
   let snapApi = null;
+  let calendarApi = null;
+  let authHomeApi = null;
 
   function recordActivity(kind, label) {
     if (!Array.isArray(state.activityLog)) state.activityLog = [];
@@ -220,6 +221,7 @@
     flowchartView: document.getElementById('flowchartView'),
     flashcardsView: document.getElementById('flashcardsView'),
     infographicView: document.getElementById('infographicView'),
+    calendarView: document.getElementById('calendarView'),
     actionsList: document.getElementById('actionsList'),
     hooksList: document.getElementById('hooksList'),
     parkingList: document.getElementById('parkingList'),
@@ -325,7 +327,11 @@
   function getCategoryColor(catId) {
     return state.settings.categoryColors[catId]
       || Engine.DEFAULT_CATEGORY_COLORS[catId]?.hex
-      || '#EAEAF8';
+      || '#FBCFE8';
+  }
+
+  function getCategoryAccent(catId) {
+    return Engine.DEFAULT_CATEGORY_COLORS[catId]?.accent || '#DB2777';
   }
 
   function getCategoryLabel(catId) {
@@ -379,6 +385,14 @@
         const validBgs = new Set(BG_OPTIONS.map((b) => b.id));
         const validTables = new Set(TABLE_OPTIONS.map((t) => t.id));
         const validBoards = new Set(BOARD_OPTIONS.map((b) => b.id));
+        const legacyColors = { BUILD: '#CFE8FF', CONTENT: '#E3D5FF', PEOPLE: '#D4E4FF', MONEY: '#D9F9EC', LIFE: '#D8F6D0', IDEA: '#EAEAF8' };
+        const loadedCols = saved.settings.categoryColors || {};
+        const migratedCols = { ...defaultColorsMap() };
+        Object.keys(migratedCols).forEach((k) => {
+          if (loadedCols[k] && loadedCols[k].toUpperCase() !== legacyColors[k]) {
+            migratedCols[k] = loadedCols[k];
+          }
+        });
         state.settings = {
           font: saved.settings.font || 'fredoka',
           bg: validBgs.has(saved.settings.bg) ? saved.settings.bg : 'glacier',
@@ -388,7 +402,7 @@
           autoCorrect: saved.settings.autoCorrect !== undefined ? Boolean(saved.settings.autoCorrect) : true,
           ambientTrack: saved.settings.ambientTrack || 'off',
           ambientVol: Number(saved.settings.ambientVol) || 45,
-          categoryColors: { ...defaultColorsMap(), ...(saved.settings.categoryColors || {}) },
+          categoryColors: migratedCols,
         };
       }
       state.result = saved.result || null;
@@ -611,9 +625,10 @@
     el.colorLegendStrip.innerHTML = Object.entries(Engine.DEFAULT_CATEGORY_COLORS)
       .map(([catId, meta]) => {
         const hex = getCategoryColor(catId);
-        return `<span class="legend-chip" style="background:${escapeHtml(hex)}">
-          <span class="legend-swatch" style="background:${escapeHtml(hex)}"></span>
-          ${escapeHtml(meta.label.split(' ')[0])} • ${escapeHtml(hex.toUpperCase())}
+        const accent = getCategoryAccent(catId);
+        return `<span class="legend-chip" style="background:${escapeHtml(hex)}; border-left:5px solid ${escapeHtml(accent)};">
+          <span class="legend-swatch" style="background:${escapeHtml(accent)}"></span>
+          ${escapeHtml(meta.label.split(' ')[0])}
         </span>`;
       })
       .join('');
@@ -1137,15 +1152,18 @@
       el.actionsList.innerHTML = filteredActions
         .map((a, idx) => {
           const catBg = getCategoryColor(a.theme.id);
+          const catAcc = getCategoryAccent(a.theme.id);
+          const dateBadge = a.scheduledDate ? `📅 ${a.scheduledDate}` : '☀️ Unscheduled';
           const isLong = (a.title || '').length > 56 || (a.title || '').includes('\n');
           const isTextOpen = state.expandedTextIds.has(`act:${a.id}`);
           return `
-          <article class="synth-card ${a.done ? 'is-done' : ''}" style="background:${escapeHtml(catBg)}; animation-delay:${idx * 0.025}s">
+          <article class="synth-card ${a.done ? 'is-done' : ''}" style="background:${escapeHtml(catBg)}; border-left:7px solid ${escapeHtml(catAcc)}; animation-delay:${idx * 0.025}s">
             ${a.done ? '<span class="stamp-mark">DONE!</span>' : ''}
             <div class="card-top-row">
               <div class="card-badges">
                 <span class="badge-brutal badge-${escapeHtml(a.tone)}">${escapeHtml(a.badge)}</span>
-                <span class="badge-brutal">${escapeHtml(a.theme.label)}</span>
+                <span class="badge-brutal" style="background:#ffffff; border-color:${escapeHtml(catAcc)}; color:${escapeHtml(catAcc)};">${escapeHtml(a.theme.label)}</span>
+                <span class="badge-brutal">${escapeHtml(dateBadge)}</span>
               </div>
             </div>
             <div class="card-main-row">
@@ -2479,14 +2497,16 @@
           <textarea class="desk-sticky-input" rows="2" data-desk-sticky-edit="${s.id}" placeholder="Important headline...">${escapeHtml(s.text || '')}</textarea>
           <textarea class="big-note-body-input" rows="2" data-desk-body-edit="${s.id}" placeholder="Details, formulas, deadlines...">${escapeHtml(s.body || '')}</textarea>
         `;
+      const bgCol = getCategoryColor(s.categoryId || 'IDEA');
+      const accCol = getCategoryAccent(s.categoryId || 'IDEA');
       return `
-      <article class="study-note-card ${s.done ? 'done-card' : ''}" style="background:${escapeHtml(getCategoryColor(s.categoryId || 'IDEA'))}">
+      <article class="study-note-card ${s.done ? 'done-card' : ''}" style="background:${escapeHtml(bgCol)}; border-left:7px solid ${escapeHtml(accCol)};">
         <div class="card-top-row" style="margin-bottom:4px">
           <div style="display:flex; align-items:center; gap:5px;">
             <button type="button" class="mini-btn" data-desk-done="${s.id}" style="background:${s.done ? 'var(--lime)' : '#ffffff'}">${s.done ? '✓' : '○'}</button>
             <span class="badge-brutal badge-coral">🔥 IMPORTANT</span>
           </div>
-          <span class="mono-meta">${escapeHtml(getCategoryColor(s.categoryId || 'IDEA').toUpperCase())}</span>
+          <span class="badge-brutal" style="background:#ffffff; color:${escapeHtml(accCol)}; border-color:${escapeHtml(accCol)};">${escapeHtml(getCategoryLabel(s.categoryId || 'IDEA').split(' ')[0])}${s.scheduledDate ? ` · 📅 ${escapeHtml(s.scheduledDate)}` : ''}</span>
         </div>
         ${contentBody}
         <div class="card-actions-bar" style="margin-top:4px; padding-top:6px;">
@@ -2532,7 +2552,7 @@
       el.regularNotesList.className = 'real-stickies-grid';
       el.regularNotesList.innerHTML = smallStickies.length
         ? smallStickies.map((s, idx) => `
-            <article class="real-sticky-note ${s.done ? 'done-card' : ''}" style="background:${escapeHtml(getCategoryColor(s.categoryId || 'IDEA'))}; transform:rotate(${tilts[idx % tilts.length]});">
+            <article class="real-sticky-note ${s.done ? 'done-card' : ''}" style="background:${escapeHtml(getCategoryColor(s.categoryId || 'IDEA'))}; border-left:7px solid ${escapeHtml(getCategoryAccent(s.categoryId || 'IDEA'))}; transform:rotate(${tilts[idx % tilts.length]});">
               <div class="card-top-row" style="margin-bottom:2px">
                 <div style="display:flex; align-items:center; gap:4px;">
                   <button type="button" class="mini-btn" data-desk-done="${s.id}" style="background:${s.done ? 'var(--lime)' : '#ffffff'}">${s.done ? '✓' : '○'}</button>
@@ -2657,14 +2677,29 @@
     renderNotesGroup();
     renderReminders();
 
-    const views = [el.boardView, el.canvasView, el.mindmapView, el.flowchartView, el.flashcardsView, el.infographicView];
+    const views = [el.boardView, el.canvasView, el.mindmapView, el.flowchartView, el.flashcardsView, el.infographicView, el.calendarView].filter(Boolean);
     views.forEach((v) => v.classList.add('hidden'));
+
+    document.querySelectorAll('.view-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.view === state.viewMode);
+    });
+
+    if (state.viewMode === 'calendar' && el.calendarView) {
+      el.emptyState.classList.add('hidden');
+      el.askPromptSection.classList.add('hidden');
+      el.sprintSection.classList.add('hidden');
+      el.themeBar.classList.add('hidden');
+      el.calendarView.classList.remove('hidden');
+      if (calendarApi) calendarApi.renderAll();
+      return;
+    }
 
     if (!state.result) {
       el.emptyState.classList.remove('hidden');
       el.askPromptSection.classList.add('hidden');
       el.sprintSection.classList.add('hidden');
       el.themeBar.classList.add('hidden');
+      if (calendarApi) calendarApi.renderAll();
       return;
     }
 
@@ -2692,6 +2727,7 @@
       el.infographicView.classList.remove('hidden');
       renderInfographic();
     }
+    if (calendarApi) calendarApi.renderAll();
   }
 
   function setupVoiceInput() {
@@ -3887,6 +3923,153 @@
     });
   }
 
+  function buildCalendarAdapter() {
+    const tk = window.MindfluxCalendar ? window.MindfluxCalendar.todayKey() : new Date().toISOString().slice(0, 10);
+    return {
+      collectWorkItems() {
+        const out = [];
+        state.stickies.forEach((s) => {
+          const cat = s.categoryId || 'IDEA';
+          const imp = (s.isBigNote || s.isPriority) ? 'high' : (s.importance || 'low');
+          out.push({
+            id: s.id,
+            kind: (s.isBigNote || s.isPriority) ? 'big' : 'sticky',
+            title: s.text || 'Untitled Sticky',
+            categoryId: cat,
+            catLabel: getCategoryLabel(cat).split(' ')[0],
+            bgHex: getCategoryColor(cat),
+            accentHex: getCategoryAccent(cat),
+            importance: imp,
+            dateKey: s.scheduledDate || tk,
+            emoji: s.emoji || (s.isBigNote ? '🔥' : '📌'),
+            done: Boolean(s.done),
+          });
+        });
+        ((state.result && state.result.actions) || []).forEach((a) => {
+          const cat = a.theme?.id || 'BUILD';
+          const imp = a.importance || (a.sprintScore >= 85 ? 'high' : 'medium');
+          out.push({
+            id: a.id,
+            kind: 'mission',
+            title: a.title,
+            categoryId: cat,
+            catLabel: getCategoryLabel(cat).split(' ')[0],
+            bgHex: getCategoryColor(cat),
+            accentHex: getCategoryAccent(cat),
+            importance: imp,
+            dateKey: a.scheduledDate || tk,
+            emoji: a.emoji || '⚡',
+            done: Boolean(a.done),
+          });
+        });
+        (state.reminders || []).forEach((r) => {
+          const dKey = r.dueAt ? new Date(r.dueAt).toISOString().slice(0, 10) : tk;
+          out.push({
+            id: r.id,
+            kind: 'reminder',
+            title: r.title,
+            categoryId: 'BUILD',
+            catLabel: 'Reminder',
+            bgHex: '#FEF08A',
+            accentHex: '#CA8A04',
+            importance: 'high',
+            dateKey: dKey,
+            emoji: r.emoji || '⏰',
+            done: Boolean(r.done),
+          });
+        });
+        return out;
+      },
+      autoScheduleAllWork(today, addDays) {
+        let count = 0;
+        let slot = 0;
+        const nextKey = () => {
+          const dayOffset = Math.floor(slot / 2) % 7;
+          slot += 1;
+          return addDays(today, dayOffset);
+        };
+        state.stickies.forEach((s) => {
+          if (!s.done && !s.scheduledDate) {
+            s.scheduledDate = nextKey();
+            count += 1;
+          }
+        });
+        ((state.result && state.result.actions) || []).forEach((a) => {
+          if (!a.done && !a.scheduledDate) {
+            a.scheduledDate = nextKey();
+            count += 1;
+          }
+        });
+        saveState();
+        renderAll();
+        return count;
+      },
+      toggleItemDone(kind, id) {
+        if (kind === 'mission') {
+          toggleActionDone(id);
+          return;
+        }
+        if (kind === 'reminder') {
+          const r = state.reminders.find((x) => x.id === id);
+          if (r) { r.done = !r.done; saveState(); renderAll(); }
+          return;
+        }
+        const s = state.stickies.find((x) => x.id === id);
+        if (s) {
+          s.done = !s.done;
+          if (s.done) { state.xp += 4; recordActivity('desk_done', s.text); }
+          saveState();
+          renderAll();
+        }
+      },
+      setItemSchedule(kind, id, dateKey, importance) {
+        if (kind === 'mission') {
+          const a = state.result?.actions?.find((x) => x.id === id);
+          if (a) {
+            if (dateKey) a.scheduledDate = dateKey;
+            if (importance) a.importance = importance;
+          }
+        } else if (kind === 'reminder') {
+          const r = state.reminders.find((x) => x.id === id);
+          if (r && dateKey) r.dueAt = `${dateKey}T12:00:00`;
+        } else {
+          const s = state.stickies.find((x) => x.id === id);
+          if (s) {
+            if (dateKey) s.scheduledDate = dateKey;
+            if (importance) {
+              s.importance = importance;
+              s.isBigNote = importance === 'high';
+              s.isPriority = importance === 'high';
+            }
+          }
+        }
+        saveState();
+        renderAll();
+      },
+      createScheduledNote({ title, categoryId, importance, dateKey }) {
+        const isHigh = importance === 'high';
+        state.stickies.unshift({
+          id: Engine.uid('desk'),
+          emoji: isHigh ? '🔥' : Engine.smartEmoji(title, categoryId),
+          categoryId: categoryId || 'BUILD',
+          text: title,
+          body: '',
+          stamp: null,
+          importance: importance || 'medium',
+          isPriority: isHigh,
+          isBigNote: isHigh,
+          scheduledDate: dateKey,
+          done: false,
+        });
+        state.xp += 6;
+        recordActivity('sticky', title);
+        saveState();
+        renderAll();
+        showToast(`📅 Added "${title}" to ${dateKey}!`);
+      },
+    };
+  }
+
   function init() {
     loadState();
     bindEvents();
@@ -3894,13 +4077,14 @@
     startSeasonAnimation();
     el.dumpInput.value = state.rawText;
     updateWordCounter();
-    renderAll();
     exposeAgentBridge();
     if (window.MindfluxCapsule) capsuleApi = window.MindfluxCapsule.init();
     if (window.MindfluxVault) vaultApi = window.MindfluxVault.init();
     if (window.MindfluxTogether) togetherApi = window.MindfluxTogether.init();
     if (window.MindfluxReplay) replayApi = window.MindfluxReplay.init();
     if (window.MindfluxSnap) snapApi = window.MindfluxSnap.init();
+    if (window.MindfluxCalendar) calendarApi = window.MindfluxCalendar.init(buildCalendarAdapter());
+    renderAll();
     setupCloudModal();
     applyAutoCorrect();
 
@@ -3914,7 +4098,13 @@
       });
     }
 
-    if (!state.onboardingDone) {
+    if (window.MindfluxAuthHome) {
+      authHomeApi = window.MindfluxAuthHome.init((session, isWorkVisible) => {
+        if (isWorkVisible && !state.onboardingDone) {
+          openOnboarding(0);
+        }
+      });
+    } else if (!state.onboardingDone) {
       openOnboarding(0);
     }
   }

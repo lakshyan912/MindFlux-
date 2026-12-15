@@ -6,63 +6,63 @@
 (function (global) {
   'use strict';
 
-  // Cool-toned pastel default color codes divided by kids' project & school category
+  // Clearly differentiated pastel color codes divided by project, class & life category
   const DEFAULT_CATEGORY_COLORS = {
-    BUILD:   { label: 'School & Study',   hex: '#CFE8FF', ink: '#111111', combo: 'Ice Sky Blue' },
-    CONTENT: { label: 'Games & Crafts',   hex: '#E3D5FF', ink: '#111111', combo: 'Bubblegum Lilac' },
-    PEOPLE:  { label: 'Friends & Sports', hex: '#D4E4FF', ink: '#111111', combo: 'Periwinkle Mist' },
-    MONEY:   { label: 'Pets & Chores',    hex: '#D9F9EC', ink: '#111111', combo: 'Seafoam Mint' },
-    LIFE:    { label: 'Snacks & Breaks',  hex: '#D8F6D0', ink: '#111111', combo: 'Cool Lime' },
-    IDEA:    { label: 'Wild Ideas',       hex: '#EAEAF8', ink: '#111111', combo: 'Cloud Lavender' },
+    BUILD:   { label: 'School & Study',   hex: '#BAE6FD', accent: '#0284C7', ink: '#111111', combo: 'Bright Sky Blue' },
+    CONTENT: { label: 'Games & Crafts',   hex: '#E9D5FF', accent: '#7C3AED', ink: '#111111', combo: 'Electric Lilac' },
+    PEOPLE:  { label: 'Friends & Sports', hex: '#FED7AA', accent: '#EA580C', ink: '#111111', combo: 'Apricot Peach' },
+    MONEY:   { label: 'Pets & Chores',    hex: '#A7F3D0', accent: '#059669', ink: '#111111', combo: 'Emerald Mint' },
+    LIFE:    { label: 'Snacks & Breaks',  hex: '#FEF08A', accent: '#CA8A04', ink: '#111111', combo: 'Butter Lemon' },
+    IDEA:    { label: 'Wild Ideas',       hex: '#FBCFE8', accent: '#DB2777', ink: '#111111', combo: 'Bubblegum Pink' },
   };
 
   const PASTEL_COMBO_PRESETS = [
     {
       id: 'cool-studio',
-      name: 'Cool Playground (Default)',
+      name: 'Bold Pastels (Default)',
       colors: {
-        BUILD: '#CFE8FF',
-        CONTENT: '#E3D5FF',
-        PEOPLE: '#D4E4FF',
-        MONEY: '#D9F9EC',
-        LIFE: '#D8F6D0',
-        IDEA: '#EAEAF8',
+        BUILD: '#BAE6FD',
+        CONTENT: '#E9D5FF',
+        PEOPLE: '#FED7AA',
+        MONEY: '#A7F3D0',
+        LIFE: '#FEF08A',
+        IDEA: '#FBCFE8',
       },
     },
     {
       id: 'candy-unicorn',
-      name: '🦄 Candy Unicorn Pop',
+      name: '🦄 Neon Candy Pop',
       colors: {
-        BUILD: '#C5F4FF',
-        CONTENT: '#FFC8DD',
-        PEOPLE: '#CDB4DB',
-        MONEY: '#D8FF6B',
-        LIFE: '#CAFFBF',
-        IDEA: '#FEF08A',
+        BUILD: '#93C5FD',
+        CONTENT: '#D8B4FE',
+        PEOPLE: '#FDBA74',
+        MONEY: '#6EE7B7',
+        LIFE: '#FDE047',
+        IDEA: '#F9A8D4',
       },
     },
     {
       id: 'dino-space',
-      name: '🦖 Dino & Space Quest',
+      name: '🦖 Jungle & Galaxy',
       colors: {
-        BUILD: '#BDE0FE',
-        CONTENT: '#E9D8FD',
-        PEOPLE: '#A0C4FF',
-        MONEY: '#C6F6D5',
-        LIFE: '#D9FF42',
-        IDEA: '#FDFFB6',
+        BUILD: '#A5F3FC',
+        CONTENT: '#DDD6FE',
+        PEOPLE: '#FECACA',
+        MONEY: '#BBF7D0',
+        LIFE: '#FEF9C3',
+        IDEA: '#F5D0FE',
       },
     },
     {
       id: 'mermaid-ice',
-      name: '🌊 Mermaid Ice Pastels',
+      name: '🌊 Crisp High-Contrast',
       colors: {
-        BUILD: '#E0F2FE',
-        CONTENT: '#F3E8FF',
-        PEOPLE: '#E0E7FF',
-        MONEY: '#ECFDF5',
-        LIFE: '#CCFBF1',
-        IDEA: '#FEF9C3',
+        BUILD: '#BAE6FD',
+        CONTENT: '#E9D5FF',
+        PEOPLE: '#FED7AA',
+        MONEY: '#99F6E4',
+        LIFE: '#ECFCCB',
+        IDEA: '#FCE7F3',
       },
     },
   ];

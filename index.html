@@ -35,6 +35,133 @@
     </div>
   </div>
 
+  <!-- HOME PAGE (INTERACTIVE LANDING + AUTHENTICATION) -->
+  <section id="homePageView" class="home-page-shell" aria-label="MindFlux Home Page">
+    <header class="home-nav">
+      <div class="brand-lockup">
+        <div class="brand-logo-wrap" aria-label="MindFlux">
+          <img src="logo.png" alt="MindFlux" class="brand-logo-img" />
+        </div>
+        <span class="badge-brutal badge-lime">CAPTURE → ORGANISE → COLLABORATE → EXECUTE → ACHIEVE</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <a href="#homeFeaturesGrid" class="btn btn-cream btn-sm" style="text-decoration:none;">✨ WHAT YOU CAN DO</a>
+        <a href="#homeAuthCard" class="btn btn-pastel-ice btn-sm" style="text-decoration:none;">🔐 SIGN IN</a>
+        <button id="homeReturnWorkBtn" class="btn btn-lime btn-sm hidden" type="button">🚀 GO TO MY WORKSPACE →</button>
+      </div>
+    </header>
+
+    <div class="home-hero-grid">
+      <div class="home-hero-left card-brutal">
+        <span class="step-stamp">WELCOME TO MINDFLUX STUDIO</span>
+        <h1 class="home-headline">Don’t just organise ideas.<br />Bring them to life! ⚡</h1>
+        <p class="home-subcopy">
+          Turn messy thoughts, textbook snapshots, and group brainstorms into color-coded Sticky Notes, Hero Missions, Mindmaps, Scheduled Calendars, Time Capsules, and Achievement Portfolios.
+        </p>
+
+        <!-- Interactive Live Mini-Playground on Home Page -->
+        <div class="home-demo-box">
+          <div class="eco-item-top" style="margin-bottom:6px;">
+            <strong>🧪 TRY MINDFLUX LIVE (INTERACTIVE PREVIEW)</strong>
+            <span class="badge-brutal">COLOR-CODED BY CATEGORY &amp; DATE</span>
+          </div>
+          <div class="home-demo-chips">
+            <button type="button" class="mini-btn" data-home-demo="Build volcano model at 4pm and practice flashcards">🌋 Science Volcano</button>
+            <button type="button" class="mini-btn" data-home-demo="Sketch comic hero panel and buy art markers tomorrow">🎨 Comic Story</button>
+            <button type="button" class="mini-btn" data-home-demo="Soccer practice at 5pm and pack water bottle">⚽ Soccer Quest</button>
+            <button type="button" class="mini-btn" data-home-demo="Clean room and feed puppy at 6pm">🐶 Pets &amp; Chores</button>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input id="homeDemoInput" class="ask-prompt-input" type="text" value="Finish science volcano model at 4pm and write essay outline tomorrow" />
+            <button id="homeDemoRunBtn" class="btn btn-lime btn-xs" type="button">⚡ PREVIEW</button>
+          </div>
+          <div id="homeDemoResult" class="home-demo-result"></div>
+        </div>
+      </div>
+
+      <!-- Standard Sign In / Create Account Card -->
+      <aside id="homeAuthCard" class="home-auth-card card-brutal" aria-label="Sign in to MindFlux">
+        <div class="auth-card-head">
+          <span class="step-stamp">OPEN YOUR DESK</span>
+          <h2>Sign In to Start Building</h2>
+        </div>
+
+        <button id="googleSignInBtn" class="btn btn-google" type="button">
+          <span class="google-g-mark" aria-hidden="true">G</span>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="auth-divider"><span>OR USE EMAIL &amp; PASSWORD</span></div>
+
+        <div class="auth-tab-row">
+          <button type="button" class="mini-btn active" data-auth-tab="signin">Sign In</button>
+          <button type="button" class="mini-btn" data-auth-tab="signup">Create Account</button>
+        </div>
+
+        <form id="homeAuthForm" class="auth-form">
+          <div id="authNameRow" class="hidden">
+            <label class="mono-meta" for="authNameInput">Your Name</label>
+            <input id="authNameInput" class="ask-prompt-input" type="text" placeholder="e.g. Parnika or Lakshyan" />
+          </div>
+          <div>
+            <label class="mono-meta" for="authEmailInput">Email Address</label>
+            <input id="authEmailInput" class="ask-prompt-input" type="email" placeholder="you@example.com" required />
+          </div>
+          <div>
+            <label class="mono-meta" for="authPasswordInput">Password</label>
+            <div style="display:flex; gap:6px;">
+              <input id="authPasswordInput" class="ask-prompt-input" type="password" placeholder="Minimum 4 characters" required />
+              <button id="authTogglePassBtn" class="mini-btn" type="button" title="Show/Hide password">👁️</button>
+            </div>
+          </div>
+          <div id="authErrorBox" class="auth-error hidden" role="alert"></div>
+          <button id="authSubmitBtn" class="btn btn-press" style="width:100%;" type="submit">🚀 SIGN IN TO WORKSPACE</button>
+        </form>
+
+        <div class="eco-form-foot" style="margin-top:8px;">
+          <button id="authForgotBtn" class="mini-btn" type="button">Forgot Password?</button>
+          <button id="guestExploreBtn" class="btn btn-pastel-mint btn-xs" type="button">🎭 Continue as Guest →</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- All the Things You Can Achieve With MindFlux -->
+    <section id="homeFeaturesGrid" class="home-achieve-section">
+      <div class="home-section-head">
+        <span class="step-stamp">YOUR CREATIVE ECOSYSTEM</span>
+        <h2>Everything You Can Achieve With MindFlux</h2>
+      </div>
+      <div class="home-bento-grid">
+        <article class="home-bento-card" style="background:#BAE6FD;">
+          <h3>📅 Smart Project Calendar &amp; Today Tab</h3>
+          <p>Spread Big Notes, Small Stickies &amp; Hero Missions cleanly across dates with high-contrast color coding and importance badges.</p>
+        </article>
+        <article class="home-bento-card" style="background:#E3D5FF;">
+          <h3>🪐 Flux Capsule (Time Capsule)</h3>
+          <p>Seal notes, sketches &amp; letters to your future self with live countdowns and AI links to new ideas.</p>
+        </article>
+        <article class="home-bento-card" style="background:#FFF4B8;">
+          <h3>🏆 Flux Vault (Trophy Portfolio)</h3>
+          <p>Collect completed projects, certificates, photos &amp; videos, and export polished PDF portfolios anytime.</p>
+        </article>
+        <article class="home-bento-card" style="background:#D9F9EC;">
+          <h3>🤝 Flux Together (Shared Desks)</h3>
+          <p>Invite classmates via room links, comment, vote on stickies, and synthesize everyone’s ideas into one team plan.</p>
+        </article>
+        <article class="home-bento-card" style="background:#FFD6E8;">
+          <h3>✨ Flux Replay (Your Idea Wrapped)</h3>
+          <p>Swipe through weekly, monthly &amp; yearly recap cards with XP, insights, and exportable PNG posters.</p>
+        </article>
+        <article class="home-bento-card" style="background:#CFE8FF;">
+          <h3>📸 Snap &amp; Flux + 🤖 Flux Bot</h3>
+          <p>Snap notes or boards into Mindmaps &amp; Flashcards, talk via Mic, and get study help from your animated Robot Assistant.</p>
+        </article>
+      </div>
+    </section>
+  </section>
+
+  <!-- WORK PAGE (EXISTING FULL WORKSPACE) -->
+  <div id="workPageView" class="hidden">
   <header class="topbar">
     <div class="brand-lockup">
       <div class="brand-logo-wrap" aria-label="MindFlux">
@@ -77,6 +204,11 @@
       <button id="exportMdBtn" class="btn btn-yellow btn-sm" type="button">
         📋 COPY ALL
       </button>
+      <div class="stat-pill" title="Signed in profile">
+        <span id="topUserBadge" class="stat-label">👤 Explorer</span>
+        <button id="goHomeBtn" class="mini-btn" type="button" title="Back to Home Page">🏠 HOME</button>
+        <button id="signOutBtn" class="mini-btn" type="button" title="Sign Out">🚪 OUT</button>
+      </div>
       <button id="helpGuideBtn" class="btn btn-lime btn-sm help-q-btn" type="button" title="How to Play / Walkthrough" aria-label="Open walkthrough guide">
         ?
       </button>
@@ -111,10 +243,11 @@
       </button>
     </nav>
 
-    <!-- INPUT HYDRAULIC CONSOLE WITH SEASONAL CAP -->
+    <!-- SLIGHTLY COMPACT IDEA PLAYGROUND + TODAY / THIS WEEK SCHEDULE PANEL -->
+    <div class="hero-capture-grid">
     <section class="press-console-wrap">
       <div id="inputSeasonCap" class="input-season-cap" aria-hidden="true"></div>
-      <section class="press-console card-brutal" aria-label="Idea playground input">
+      <section class="press-console press-console-compact card-brutal" aria-label="Idea playground input">
         <div class="console-header">
           <div class="console-title-group">
             <span class="step-stamp">IDEA PLAYGROUND</span>
@@ -126,7 +259,7 @@
         <div class="textarea-wrap">
           <textarea
             id="dumpInput"
-            rows="4"
+            rows="3"
             placeholder="What's in your head today? Homework, a Lego castle plan, a science volcano, soccer practice, or weekend fun — type it here &amp; hit FLUX IT! ⚡"
             spellcheck="true"
           ></textarea>
@@ -156,6 +289,26 @@
         </div>
       </section>
     </section>
+
+    <!-- COMPACT INTERACTIVE TODAY & THIS WEEK SCHEDULE TAB -->
+    <aside id="todayWeekPanel" class="agenda-panel card-brutal" aria-label="Today and This Week Tasks">
+      <div class="agenda-head">
+        <div>
+          <span class="step-stamp">MY SCHEDULE</span>
+          <div id="todayWeekSummary" class="agenda-subline">☀️ 0 open for Today</div>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button id="agendaAutoPlanBtn" class="btn btn-yellow btn-xs" type="button" title="Auto-spread unscheduled tasks across upcoming dates">✨ AUTO-PLAN</button>
+          <button id="openFullCalendarBtn" class="btn btn-pastel-ice btn-xs" type="button">📅 CALENDAR</button>
+        </div>
+      </div>
+      <div class="agenda-toggle-bar">
+        <button type="button" class="mini-btn active" data-agenda-mode="today">☀️ TODAY</button>
+        <button type="button" class="mini-btn" data-agenda-mode="week">🗓️ THIS WEEK</button>
+      </div>
+      <div id="todayWeekList" class="agenda-list"></div>
+    </aside>
+    </div>
 
     <!-- SIDE-BY-SIDE TABLE + MASSIVE EXPANDABLE BOARD -->
     <div class="desk-and-board-shell">
@@ -249,6 +402,10 @@
             <button class="view-btn" type="button" data-view="infographic">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
               <span>POSTER</span>
+            </button>
+            <button class="view-btn" type="button" data-view="calendar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>CALENDAR</span>
             </button>
           </div>
 
@@ -465,6 +622,24 @@
       <div id="infographicPoster" class="infographic-poster"></div>
     </section>
 
+    <!-- VIEW 7: INTERACTIVE PROJECT & STICKY CALENDAR -->
+    <section id="calendarView" class="diagram-stage card-brutal hidden" aria-label="Interactive Project Calendar">
+      <div class="cal-hero-banner">
+        <div>
+          <span class="badge-brutal badge-lime">📅 PROJECT &amp; QUEST CALENDAR</span>
+          <h3 id="calMonthLabel" style="margin:4px 0 0; font-size:1.3rem;">Month</h3>
+        </div>
+        <div class="cal-toolbar-btns">
+          <button id="calPrevMonthBtn" class="btn btn-cream btn-xs" type="button">◀ PREV</button>
+          <button id="calTodayBtn" class="btn btn-yellow btn-xs" type="button">☀️ TODAY</button>
+          <button id="calNextMonthBtn" class="btn btn-cream btn-xs" type="button">NEXT ▶</button>
+          <button id="calAutoScheduleBtn" class="btn btn-lime btn-xs" type="button">✨ AUTO-SCHEDULE ALL</button>
+        </div>
+      </div>
+      <div id="calMonthGrid" class="cal-month-grid"></div>
+      <div id="calDayInspector" class="cal-day-inspector"></div>
+    </section>
+
     <!-- SCHEDULED REMINDERS PANEL (Exact Date & Time + Remove Done) -->
     <section id="remindersSection" class="reminders-panel" aria-label="Scheduled reminders">
       <div class="reminders-header">
@@ -500,6 +675,7 @@
       </section>
     </div>
   </main>
+  </div><!-- end #workPageView -->
 
   <!-- SETTINGS MODAL (FONTS, COOL PASTEL BACKGROUNDS, SEASON FX, CATEGORY COLOR CODES) -->
   <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -1007,6 +1183,37 @@
     </div>
   </div>
 
+  <!-- GOOGLE SIGN-IN ACCOUNT PICKER MODAL -->
+  <div id="googleAccountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="googleModalTitle">
+    <div class="modal-sheet card-brutal" style="max-width:440px;">
+      <div class="modal-header" style="background:#EAF3FF;">
+        <div>
+          <span class="step-stamp">GOOGLE SIGN-IN</span>
+          <h2 id="googleModalTitle">🔵 Choose a Google Account</h2>
+        </div>
+        <button id="closeGoogleModalBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <p class="settings-hint" style="margin:0;">Select your account (or enter your Google Name &amp; Gmail) to open your personalized MindFlux Study Desk:</p>
+        <div class="google-presets-list">
+          <button type="button" class="google-acc-btn" data-google-preset="lakshyan@gmail.com" data-google-name="Lakshyan">
+            <span class="google-avatar">🚀</span>
+            <div><strong>Lakshyan</strong><div class="mono-meta">lakshyan@gmail.com</div></div>
+          </button>
+          <button type="button" class="google-acc-btn" data-google-preset="parnika@gmail.com" data-google-name="Parnika">
+            <span class="google-avatar">🦄</span>
+            <div><strong>Parnika</strong><div class="mono-meta">parnika@gmail.com</div></div>
+          </button>
+        </div>
+        <form id="googleCustomForm" class="eco-form-card">
+          <input id="googleCustomName" class="ask-prompt-input" type="text" placeholder="Full Name" required />
+          <input id="googleCustomEmail" class="ask-prompt-input" type="email" placeholder="yourname@gmail.com" required />
+          <button type="submit" class="btn btn-lime btn-sm">🔵 CONTINUE WITH THIS GOOGLE ACCOUNT</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/sound.js"></script>
@@ -1018,6 +1225,8 @@
   <script src="js/flux_together.js"></script>
   <script src="js/flux_replay.js"></script>
   <script src="js/snap_flux.js"></script>
+  <script src="js/flux_calendar.js"></script>
+  <script src="js/auth_home.js"></script>
   <script src="js/app.js"></script>
   <script src="js/flux_agent.js"></script>
 </body>

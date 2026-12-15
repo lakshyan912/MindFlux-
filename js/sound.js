@@ -190,7 +190,6 @@
         fire: 'audio/fire.mp3',
         white: 'audio/white.mp3',
         pink: 'audio/pink.mp3',
-        brown: 'audio/brown.mp3',
         rain: 'audio/rain.mp3',
         ocean: 'audio/ocean.mp3',
         forest: 'audio/forest.mp3',
