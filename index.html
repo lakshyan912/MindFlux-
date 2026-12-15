@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MINDFLUX KIDS — Awesome Idea Playground &amp; Study Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Seasonal Falling Particles Overlay (never blocks clicks) -->
+  <canvas id="seasonCanvas" class="season-canvas" aria-hidden="true"></canvas>
+
+  <div class="ticker-bar" aria-hidden="true">
+    <div class="ticker-track">
+      <span>🚀 MINDFLUX KIDS PLAYGROUND</span>
+      <span>•</span>
+      <span>DREAM IT, STICK IT, DO IT!</span>
+      <span>•</span>
+      <span>MINDMAPS • STEP PATHS • FLASH CARDS</span>
+      <span>•</span>
+      <span>LEVEL UP YOUR IDEA HERO RANK</span>
+      <span>•</span>
+      <span>🚀 MINDFLUX KIDS PLAYGROUND</span>
+      <span>•</span>
+      <span>DREAM IT, STICK IT, DO IT!</span>
+      <span>•</span>
+      <span>MINDMAPS • STEP PATHS • FLASH CARDS</span>
+      <span>•</span>
+      <span>LEVEL UP YOUR IDEA HERO RANK</span>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand-lockup">
+      <div class="brand-badge">
+        <span class="brand-bolt">⚡</span>
+        <span class="brand-name">MINDFLUX KIDS</span>
+      </div>
+      <p class="brand-tagline">Your awesome idea playground — turn homework &amp; cool dreams into quests, mindmaps &amp; stickies!</p>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="stat-pill" title="Your Hero Level and Star XP">
+        <span id="rankLabel" class="stat-label">🥚 SPARK HATCHLING</span>
+        <span id="xpValue" class="stat-value">0 XP</span>
+      </div>
+      <div class="stat-pill stat-pill-lime" title="Brainpower clarity score">
+        <span class="stat-label">BRAINPOWER</span>
+        <span id="clarityValue" class="stat-value">--%</span>
+      </div>
+
+      <button id="moodBtn" class="btn btn-cream btn-sm" type="button" title="Switch your energy vibe">
+        ⚡ MEGA ENERGY
+      </button>
+      <button id="breatheBtn" class="btn btn-pastel-ice btn-sm" type="button" title="Fun 4-4-4 belly breathing break">
+        🎈 BELLY BREATHE
+      </button>
+      <button id="twistBtn" class="btn btn-pastel-ice btn-sm" type="button" title="Roll a surprise idea twist">
+        🎰 SURPRISE TWIST
+      </button>
+      <button id="coffeeBtn" class="btn btn-pastel-mint btn-sm" type="button" title="Take a Juice Box Sip for +2 XP!">
+        🧃 <span id="sipCount">0</span>
+      </button>
+      <button id="ambientBtn" class="btn btn-cream btn-sm" type="button" title="Play cozy focus sounds">
+        🎧 COZY SOUND
+      </button>
+      <button id="settingsBtn" class="btn btn-pastel-lilac btn-sm" type="button">
+        🎨 COLORS &amp; ROOM
+      </button>
+      <button id="exportMdBtn" class="btn btn-yellow btn-sm" type="button">
+        📋 COPY ALL
+      </button>
+      <button id="helpGuideBtn" class="btn btn-lime btn-sm help-q-btn" type="button" title="How to Play / Walkthrough" aria-label="Open walkthrough guide">
+        ?
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- INPUT HYDRAULIC CONSOLE WITH SEASONAL CAP -->
+    <section class="press-console-wrap">
+      <div id="inputSeasonCap" class="input-season-cap" aria-hidden="true"></div>
+      <section class="press-console card-brutal" aria-label="Idea playground input">
+        <div class="console-header">
+          <div class="console-title-group">
+            <span class="step-stamp">IDEA PLAYGROUND</span>
+            <h1>GOT A MILLION IDEAS? LET'S TURN THEM INTO QUESTS!</h1>
+          </div>
+          <button id="funSparkHeaderBtn" class="btn btn-yellow btn-xs" type="button">🎲 MYSTERY SPARK</button>
+        </div>
+
+        <div class="textarea-wrap">
+          <textarea
+            id="dumpInput"
+            rows="4"
+            placeholder="What's in your head today? Homework, a Lego castle plan, a science volcano, soccer practice, or weekend fun — type it here &amp; hit FLUX IT! ⚡"
+            spellcheck="true"
+          ></textarea>
+          <div class="flux-target-bar" role="group" aria-label="Where should your idea go">
+            <span class="mono-meta" style="font-weight:700;">AFTER FLUX:</span>
+            <button type="button" class="flux-target-btn active" data-flux-target="board">🗺️ HERO BOARD</button>
+            <button type="button" class="flux-target-btn" data-flux-target="sticky">📌 + STICKY NOTE</button>
+            <button type="button" class="flux-target-btn" data-flux-target="priority">🌟 + BIG NOTE</button>
+          </div>
+          <div class="textarea-footer">
+            <div class="footer-left">
+              <button id="voiceBtn" class="btn btn-cream btn-xs" type="button">🎙️ TALK TO TYPE</button>
+              <button id="clearInputBtn" class="btn btn-cream btn-xs" type="button">🧹 CLEAR</button>
+              <span id="charMeta" class="mono-meta">0 words</span>
+            </div>
+            <div class="footer-right">
+              <span class="shortcut-hint">⌘/Ctrl + Enter</span>
+              <button id="pressBtn" class="btn btn-press" type="button">
+                <span class="press-icon">⚡</span> FLUX IT!
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- SIDE-BY-SIDE TABLE + MASSIVE EXPANDABLE BOARD -->
+    <div class="desk-and-board-shell">
+      <!-- STICKY NOTES ON CUSTOMIZABLE DESK TABLE -->
+      <section id="notesGroupSection" class="notes-group-panel card-brutal" aria-label="My Sticky Desk Table">
+        <div class="notes-group-header">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="step-stamp">MY DESK TABLE</span>
+            <h2 style="margin:0; font-size:1.1rem;">📌 STICKIES &amp; BIG NOTES</h2>
+            <span id="priorityCountBadge" class="badge-brutal badge-coral">🌟 0 BIG NOTES</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <button id="expandDeskBtn" class="btn btn-yellow btn-xs" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              EXPAND DESK
+            </button>
+            <button id="copyAllDeskBtn" class="btn btn-cream btn-xs" type="button" title="Copy all desk notes">📋</button>
+            <button id="openTableSettingsBtn" class="btn btn-cream btn-xs" type="button">🪵 TABLE</button>
+            <button id="addSmallStickyBtn" class="btn btn-lime btn-xs" type="button">📌 + STICKY</button>
+            <button id="addBigNoteBtn" class="btn btn-cream btn-xs" style="background:var(--pastel-lilac)" type="button">📄 + BIG NOTE</button>
+          </div>
+        </div>
+
+        <form id="noteComposerForm" class="note-composer hidden">
+          <div class="note-composer-controls" style="margin-bottom:4px;">
+            <button id="modeSmallStickyBtn" type="button" class="btn btn-lime btn-xs" data-active="true">📌 SMALL STICKY</button>
+            <button id="modeBigNoteBtn" type="button" class="btn btn-cream btn-xs" data-active="false">🌟 BIG GOAL NOTE</button>
+          </div>
+          <input id="noteTitleInput" type="text" placeholder="What do you want to remember?" maxlength="160" />
+          <input id="noteBodyInput" class="hidden" type="text" placeholder="Add cool details, steps, or homework pages..." maxlength="260" />
+          <div class="note-composer-controls">
+            <select id="noteCategorySelect" class="brutal-select">
+              <option value="BUILD">🏫 School &amp; Study</option>
+              <option value="CONTENT">🎮 Games &amp; Crafts</option>
+              <option value="PEOPLE">🤝 Friends &amp; Sports</option>
+              <option value="MONEY">🐶 Pets &amp; Chores</option>
+              <option value="LIFE">🧃 Snacks &amp; Breaks</option>
+              <option value="IDEA" selected>🌟 Wild Ideas</option>
+            </select>
+            <button id="noteSubmitBtn" type="submit" class="btn btn-yellow btn-xs">STICK TO DESK</button>
+          </div>
+        </form>
+
+        <div id="deskExpandedToolbar" class="desk-expanded-toolbar hidden">
+          <div class="desk-toolbar-top">
+            <input id="deskSearchInput" type="search" placeholder="🔎 Search big notes &amp; small stickies..." maxlength="80" />
+            <button id="deskMiniTimerBtn" type="button" class="btn btn-cream btn-xs">⏱️ 15:00 ▶ START</button>
+            <button id="clearDoneDeskBtn" type="button" class="btn btn-coral btn-xs hidden">🧹 CLEAR DONE (0)</button>
+          </div>
+          <div id="deskFilterRow" class="desk-filter-row"></div>
+        </div>
+
+        <div id="deskTableSurface" class="desk-table-surface">
+          <div id="notesSplitGrid" class="notes-split-grid">
+            <div class="notes-subcol">
+              <div class="notes-subhead">📄 IMPORTANT BIG NOTES</div>
+              <div id="priorityStickiesList" class="notes-cards-grid"></div>
+            </div>
+            <div class="notes-subcol">
+              <div class="notes-subhead">📌 SMALL STICKY NOTES ON TABLE</div>
+              <div id="regularNotesList" class="notes-cards-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MASSIVE EXPANDABLE BOARD & DIAGRAMS COLUMN -->
+      <section id="boardWorkspacePane" class="board-workspace-pane" aria-label="Board and Diagrams Workspace">
+        <section class="studio-nav-bar">
+          <div class="view-switch" role="group" aria-label="Workspace mode">
+            <button class="view-btn active" type="button" data-view="board">🗺️ MISSIONS</button>
+            <button class="view-btn" type="button" data-view="canvas">🧲 DESK</button>
+            <button class="view-btn" type="button" data-view="mindmap">🕸️ MINDMAP</button>
+            <button class="view-btn" type="button" data-view="flowchart">🔀 STEPS</button>
+            <button class="view-btn" type="button" data-view="flashcards">🃏 CARDS</button>
+            <button class="view-btn" type="button" data-view="infographic">📊 POSTER</button>
+          </div>
+
+          <button id="expandBoardBtn" class="btn btn-yellow btn-sm" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            EXPAND BOARD
+          </button>
+        </section>
+
+        <div id="colorLegendStrip" class="color-legend-strip" style="margin-bottom:8px;" title="Click to customize category sticky color codes"></div>
+
+        <!-- TIME / PLACE / THING ASK-ME PROMPT BANNER -->
+        <section id="askPromptSection" class="ask-prompt-card card-brutal hidden" aria-label="Time, place, or item confirmation"></section>
+
+        <!-- MICRO-SPRINT BANNER -->
+        <section id="sprintSection" class="sprint-banner card-brutal hidden" aria-label="15-minute micro sprint">
+          <div class="sprint-left">
+            <div class="sprint-eyebrow">
+              <span class="badge-brutal badge-coral">⚡ DO THIS ONE FIRST</span>
+              <span id="sprintBadge" class="badge-brutal badge-cream">QUICK WIN</span>
+            </div>
+            <h2 id="sprintTitle" class="sprint-title">Pick one win to break the logjam</h2>
+            <p id="sprintReason" class="sprint-reason"></p>
+          </div>
+
+          <div class="sprint-timer-box">
+            <div class="timer-display-row">
+              <span id="timerDisplay" class="timer-clock">15:00</span>
+              <div class="timer-actions">
+                <button id="timerToggleBtn" class="btn btn-lime btn-sm" type="button">▶ START</button>
+                <button class="btn btn-cream btn-xs timer-preset-btn" type="button" data-mins="5">5m</button>
+                <button class="btn btn-cream btn-xs timer-preset-btn" type="button" data-mins="15">15m</button>
+                <button class="btn btn-cream btn-xs timer-preset-btn" type="button" data-mins="25">25m</button>
+                <button id="copySprintBtn" class="btn btn-cream btn-xs" type="button">📋 COPY</button>
+                <button id="sprintDoneBtn" class="btn btn-yellow btn-sm" type="button">✓ DONE</button>
+              </div>
+            </div>
+            <div class="timer-progress-track">
+              <div id="timerProgressBar" class="timer-progress-fill" style="width: 100%"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="themeBar" class="theme-bar hidden" aria-label="Detected themes">
+          <div class="theme-pills" id="themePills"></div>
+          <div class="theme-keywords" id="keywordChips"></div>
+        </section>
+
+        <!-- EMPTY STATE -->
+        <section id="emptyState" class="empty-stage card-brutal">
+          <div class="empty-grid">
+            <div class="empty-copy">
+              <span class="badge-brutal badge-lime">🚀 IMAGINE IT → PLAN IT!</span>
+              <h2>Your brain is super fast.<br />Boring lists are slow.</h2>
+              <p>
+                <strong>Mindflux Kids</strong> turns your wild ideas, homework, and weekend adventures into colorful sticky notes,
+                quest missions, mindmaps, step paths &amp; flash cards!
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="funSparkBtn" class="btn btn-yellow btn-sm" type="button">🎲 MYSTERY SPARK</button>
+                <button id="openGuideBtn" class="btn btn-lime btn-sm" type="button">🧭 HOW TO PLAY</button>
+              </div>
+            </div>
+            <div class="empty-preview-cards" aria-hidden="true">
+              <div class="mini-card" style="background:#CFE8FF; transform:rotate(-1.2deg)">
+                <span class="mini-tag">SCHOOL &amp; STUDY • #CFE8FF</span>
+                <strong>Turn science posters &amp; homework into easy quests</strong>
+              </div>
+              <div class="mini-card" style="background:#E3D5FF; transform:rotate(1.1deg)">
+                <span class="mini-tag">GAMES &amp; CRAFTS • #E3D5FF</span>
+                <strong>Build Lego forts, comic strips &amp; cool stories</strong>
+              </div>
+              <div class="mini-card" style="background:#D9F9EC; transform:rotate(-0.7deg)">
+                <span class="mini-tag">PETS &amp; CHORES • MINDMAP • CARDS</span>
+                <strong>Pick your favorite board, colors &amp; desk style!</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+    <!-- VIEW 1: PRESS BOARD -->
+    <section id="boardView" class="board-grid hidden" aria-label="Hero quest board">
+      <div class="board-col card-brutal col-actions">
+        <div class="col-header">
+          <div>
+            <span class="col-kicker">QUEST STEPS</span>
+            <h3>MINI MISSIONS <span id="actionCount" class="count-chip">0</span></h3>
+          </div>
+          <span class="col-progress" id="actionProgress">0/0 done</span>
+        </div>
+
+        <form id="quickActionForm" class="quick-add-form">
+          <input id="quickActionInput" type="text" placeholder="+ Add a quick mission..." maxlength="140" />
+          <button class="btn btn-lime btn-xs" type="submit">ADD</button>
+        </form>
+
+        <div id="actionsList" class="cards-stack"></div>
+      </div>
+
+      <div class="board-col card-brutal col-hooks">
+        <div class="col-header">
+          <div>
+            <span class="col-kicker">CREATIVE TWISTS</span>
+            <h3>COOL TITLES <span id="hookCount" class="count-chip">0</span></h3>
+          </div>
+          <button id="remixHooksBtn" class="btn btn-cream btn-xs" type="button">🎲 REMIX</button>
+        </div>
+        <div id="hooksList" class="cards-stack"></div>
+      </div>
+
+      <div class="board-col card-brutal col-parking">
+        <div class="col-header">
+          <div>
+            <span class="col-kicker">CURIOUS MINDS</span>
+            <h3>QUESTIONS TO ASK <span id="parkingCount" class="count-chip">0</span></h3>
+          </div>
+        </div>
+        <div id="parkingList" class="cards-stack"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: VIRTUAL STUDY DESK (CANVAS) -->
+    <section id="canvasView" class="canvas-stage card-brutal hidden" aria-label="Interactive study desk">
+      <div class="canvas-toolbar">
+        <div class="canvas-toolbar-left">
+          <span class="badge-brutal badge-pastel-ice">🧲 VIRTUAL STUDY DESK</span>
+          <div class="stamp-kit" id="stampKit">
+            <span class="mono-meta">STAMP:</span>
+            <button type="button" class="stamp-tool-btn active" data-stamp="NONE">✋ MOVE</button>
+            <button type="button" class="stamp-tool-btn" data-stamp="🔥 HOT">🔥 HOT</button>
+            <button type="button" class="stamp-tool-btn" data-stamp="⭐ STAR">⭐ STAR</button>
+            <button type="button" class="stamp-tool-btn" data-stamp="📌 PIN">📌 PIN</button>
+            <button type="button" class="stamp-tool-btn" data-stamp="💡 SPARK">💡 SPARK</button>
+          </div>
+        </div>
+        <div class="canvas-toolbar-right">
+          <select id="stickyCategorySelect" class="brutal-select" aria-label="Sticky note category">
+            <option value="BUILD">Build &amp; Ship</option>
+            <option value="CONTENT">Content &amp; Hooks</option>
+            <option value="PEOPLE">People &amp; Ping</option>
+            <option value="MONEY">Money &amp; Ops</option>
+            <option value="LIFE">Life &amp; Reset</option>
+            <option value="IDEA" selected>Wildcard</option>
+          </select>
+          <button id="addStickyBtn" class="btn btn-yellow btn-xs" type="button">+ STICKY</button>
+          <button id="tidyCanvasBtn" class="btn btn-lime btn-xs" type="button">▦ TIDY DESK</button>
+        </div>
+      </div>
+      <div id="stickerDesk" class="sticker-desk"></div>
+    </section>
+
+    <!-- VIEW 3: INTERACTIVE MINDMAP -->
+    <section id="mindmapView" class="diagram-stage card-brutal hidden" aria-label="Interactive mindmap">
+      <div class="canvas-toolbar">
+        <div class="canvas-toolbar-left">
+          <span class="badge-brutal badge-pastel-lilac">🕸️ MINDMAP STUDIO</span>
+          <span class="mono-meta">Drag nodes • Expand ideas • Reorganize branches</span>
+        </div>
+        <div class="canvas-toolbar-right">
+          <button id="addMindNodeBtn" class="btn btn-pastel-ice btn-xs" type="button">+ NEW BRANCH</button>
+          <button id="reorgMindmapBtn" class="btn btn-lime btn-xs" type="button">↻ REORGANIZE TREE</button>
+        </div>
+      </div>
+      <div id="mindmapSurface" class="mindmap-surface">
+        <svg id="mindmapSvg" class="mindmap-svg"></svg>
+        <div id="mindmapNodesLayer" class="mindmap-nodes-layer"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PROCESS FLOWCHART -->
+    <section id="flowchartView" class="diagram-stage card-brutal hidden" aria-label="Interactive flowchart">
+      <div class="canvas-toolbar">
+        <div class="canvas-toolbar-left">
+          <span class="badge-brutal badge-pastel-mint">🔀 FLOWCHART BUILDER</span>
+          <span class="mono-meta">Reorder steps, flip diamond gates, or add nodes</span>
+        </div>
+        <div class="canvas-toolbar-right">
+          <button id="copyMermaidBtn" class="btn btn-pastel-lilac btn-xs" type="button">📊 COPY MERMAID</button>
+          <button id="addFlowStepBtn" class="btn btn-pastel-ice btn-xs" type="button">+ ADD STEP</button>
+          <button id="resetFlowBtn" class="btn btn-cream btn-xs" type="button">↺ REBUILD FROM DUMP</button>
+        </div>
+      </div>
+      <div id="flowchartTrack" class="flowchart-track"></div>
+    </section>
+
+    <!-- VIEW 5: 3D STUDY FLASHCARDS -->
+    <section id="flashcardsView" class="diagram-stage card-brutal hidden" aria-label="Study flashcards">
+      <div class="canvas-toolbar">
+        <div class="canvas-toolbar-left">
+          <span class="badge-brutal badge-lime">🃏 STUDY FLASHCARDS</span>
+          <span id="flashcardCounter" class="mono-meta">0 / 0</span>
+        </div>
+        <div class="canvas-toolbar-right">
+          <button id="fcPrevBtn" class="btn btn-cream btn-xs" type="button">← PREV</button>
+          <button id="fcGotItBtn" class="btn btn-lime btn-xs" type="button">✓ GOT IT (+10 XP)</button>
+          <button id="fcNextBtn" class="btn btn-cream btn-xs" type="button">NEXT →</button>
+        </div>
+      </div>
+      <div id="flashcardStage" class="flashcard-stage"></div>
+    </section>
+
+    <!-- VIEW 5: VISUAL INFOGRAPHIC -->
+    <section id="infographicView" class="diagram-stage card-brutal hidden" aria-label="Generated infographic">
+      <div class="canvas-toolbar">
+        <div class="canvas-toolbar-left">
+          <span class="badge-brutal badge-yellow">📊 AUTO INFOGRAPHIC</span>
+          <span class="mono-meta">Visual snapshot of your Mindflux session</span>
+        </div>
+        <div class="canvas-toolbar-right">
+          <button id="copyInfographicBtn" class="btn btn-lime btn-xs" type="button">📋 COPY SUMMARY</button>
+          <button id="printInfographicBtn" class="btn btn-cream btn-xs" type="button">🖨️ PRINT / PDF</button>
+        </div>
+      </div>
+      <div id="infographicPoster" class="infographic-poster"></div>
+    </section>
+
+    <!-- SCHEDULED REMINDERS PANEL (Exact Date & Time + Remove Done) -->
+    <section id="remindersSection" class="reminders-panel" aria-label="Scheduled reminders">
+      <div class="reminders-header">
+        <span class="mono-meta" style="font-weight:700; color:var(--board-ink, #111);">⏰ SCHEDULED REMINDERS (<span id="remindersCount">0</span>)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="clearDoneRemindersBtn" class="btn btn-coral btn-xs hidden" type="button">🧹 REMOVE DONE (0)</button>
+          <button id="toggleReminderFormBtn" class="btn btn-lime btn-xs" type="button">+ REMINDER</button>
+        </div>
+      </div>
+
+      <form id="reminderComposerForm" class="note-composer hidden" style="margin-top:8px;">
+        <input id="remTitleInput" type="text" placeholder="Reminder title (e.g. Dentist, Submit project)..." maxlength="120" />
+        <input id="remNoteInput" type="text" placeholder="Exact place, room, or details (optional)..." maxlength="140" />
+        <div class="note-composer-controls">
+          <input id="remDateTimeInput" type="datetime-local" class="brutal-select" aria-label="Exact reminder date and time" />
+          <button type="submit" class="btn btn-yellow btn-xs">SET REMINDER</button>
+        </div>
+      </form>
+
+      <div id="remindersList" class="reminders-grid"></div>
+    </section>
+
+    <!-- PHYSICAL WHITEBOARD / CHALKBOARD MARKER TRAY LEDGE -->
+    <div class="board-tray-ledge">
+      <div class="board-markers">
+        <span class="board-marker" style="background:#2563eb;"></span>
+        <span class="board-marker" style="background:#ef4444;"></span>
+        <span class="board-marker" style="background:#111111;"></span>
+        <span class="board-eraser"></span>
+      </div>
+      <button id="openBoardSettingsBtn" class="btn btn-cream btn-xs" type="button">⬜ WHITEBOARD • CHANGE</button>
+    </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- SETTINGS MODAL (FONTS, COOL PASTEL BACKGROUNDS, SEASON FX, CATEGORY COLOR CODES) -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-sheet card-brutal">
+      <div class="modal-header">
+        <div>
+          <span class="step-stamp">CUSTOMIZE MY ROOM</span>
+          <h2 id="settingsTitle">Fonts, Backgrounds, Boards &amp; Sticky Colors</h2>
+        </div>
+        <button id="closeSettingsBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Font Selection -->
+        <div class="settings-block">
+          <h3>FONT STYLE</h3>
+          <div id="fontOptions" class="options-grid"></div>
+        </div>
+
+        <!-- Background Theme -->
+        <div class="settings-block">
+          <h3>COOL-TONED &amp; STUDIO BACKGROUNDS</h3>
+          <div id="bgOptions" class="options-grid"></div>
+        </div>
+
+        <!-- Studio Board Surface -->
+        <div class="settings-block">
+          <h3>STUDIO BOARD SURFACE (WHITEBOARD / CHALKBOARD)</h3>
+          <p class="settings-hint">Switch between dry-erase Whiteboard, Chalkboard, Obsidian Glass, Cork Pinboard, or Frost Board.</p>
+          <div id="boardOptions" class="options-grid"></div>
+        </div>
+
+        <!-- Desk Table Surface -->
+        <div class="settings-block">
+          <h3>DESK TABLE SURFACE</h3>
+          <p class="settings-hint">Pick the tabletop finish under your sticky notes &amp; draggable desk.</p>
+          <div id="tableOptions" class="options-grid"></div>
+        </div>
+
+        <!-- Season FX -->
+        <div class="settings-block">
+          <h3>SEASONAL DESK ATMOSPHERE (TOP &amp; BAR)</h3>
+          <div id="seasonOptions" class="options-grid"></div>
+        </div>
+
+        <!-- Sticky Color Combo Presets + Category Color Code Editor -->
+        <div class="settings-block">
+          <div class="settings-block-head">
+            <h3>CATEGORY STICKY COLOR CODES</h3>
+            <button id="resetColorsBtn" class="btn btn-cream btn-xs" type="button">↺ RESET DEFAULTS</button>
+          </div>
+          <p class="settings-hint">
+            Stickies and cards default to a cool-toned pastel color code per work category. Pick a pastel combo or enter your own hex code!
+          </p>
+          <div id="pastelPresetStrip" class="pastel-preset-strip"></div>
+          <div id="categoryColorEditor" class="category-color-grid"></div>
+        </div>
+
+        <!-- Sound toggle -->
+        <div class="settings-block settings-row-between">
+          <div>
+            <h3>TACTILE CLICK &amp; PRESS SFX</h3>
+            <p class="settings-hint">Mechanical clicks, hydraulic thump, and stamps</p>
+          </div>
+          <button id="soundToggleBtn" class="btn btn-lime btn-sm" type="button">🔊 SFX: ON</button>
+        </div>
+
+        <div class="settings-block settings-row-between">
+          <div>
+            <h3>STUDIO WALKTHROUGH</h3>
+            <p class="settings-hint">Replay the quick tour on stickies, settings, whiteboards &amp; reminders</p>
+          </div>
+          <button id="replayGuideBtn" class="btn btn-yellow btn-sm" type="button">🧭 REPLAY GUIDE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONBOARDING MODAL -->
+  <div id="onboardingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+    <div class="modal-sheet card-brutal onboarding-sheet-pro">
+      <div class="modal-header">
+        <div>
+          <span id="onboardBadge" class="step-stamp">01 / 04 · PRIORITY ARCHITECTURE</span>
+        </div>
+        <button id="skipOnboardingBtn" class="btn btn-cream btn-xs" type="button">SKIP TOUR ✕</button>
+      </div>
+      <div class="onboard-hero">
+        <div id="onboardEmoji" class="onboard-emoji">⚡</div>
+        <div>
+          <div class="onboard-kicker">WELCOME TO MINDFLUX KIDS!</div>
+          <h2 id="onboardTitle">Turn Big Ideas Into Fun Quests</h2>
+        </div>
+      </div>
+      <p id="onboardSummary" class="settings-hint" style="font-size:1rem; line-height:1.5; color:#18181b; margin:0 0 14px;"></p>
+      <div id="onboardDemoBox" class="onboard-demo-box">
+        <div class="onboard-demo-head">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>⌨️ WATCH IT TYPE 3 PRIORITIES!</span>
+            <span id="onboardPhaseBadge" class="onboard-phase-pill">TYPING DEMO...</span>
+          </div>
+          <button id="onboardRetypeBtn" class="mini-btn" type="button">↺ REPLAY</button>
+        </div>
+        <pre id="onboardTypedPreview" class="onboard-typed-screen"></pre>
+        <div id="onboardPriorityChips" class="onboard-priority-chips">
+          <div class="onboard-prio-card" data-prio-chip="1" style="--chip-bg:#d8f6d0;">
+            <span class="prio-tier">🌱 LOW PRIORITY</span>
+            <strong>→ Sticky Note</strong>
+            <small>Quick desk reminder</small>
+          </div>
+          <div class="onboard-prio-card" data-prio-chip="2" style="--chip-bg:#e3d5ff;">
+            <span class="prio-tier">⭐ MEDIUM PRIORITY</span>
+            <strong>→ Big Note</strong>
+            <small>2-column goal card</small>
+          </div>
+          <div class="onboard-prio-card" data-prio-chip="3" style="--chip-bg:#ffd6cc;">
+            <span class="prio-tier">🔥 HIGH PRIORITY</span>
+            <strong>→ Hero Board</strong>
+            <small>Top mission &amp; timer</small>
+          </div>
+        </div>
+      </div>
+      <div id="onboardHighlights" class="onboard-highlights"></div>
+      <div class="onboard-footer">
+        <div id="onboardDots" class="onboard-dots"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="onboardOpenSettingsBtn" class="btn btn-yellow btn-xs hidden" type="button">⚙️ OPEN STYLE SETTINGS</button>
+          <button id="onboardBackBtn" class="btn btn-cream btn-sm hidden" type="button">← BACK</button>
+          <button id="onboardNextBtn" class="btn btn-lime btn-sm" type="button">NEXT STEP →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BREATHE 4-4-4 MODAL -->
+  <div id="breatheModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="breatheTitle">
+    <div class="modal-sheet card-brutal" style="max-width:440px; text-align:center;">
+      <div class="modal-header">
+        <div>
+          <span class="step-stamp">4-4-4 CALM DOWN</span>
+          <h2 id="breatheTitle">Belly Breathe &amp; Reset</h2>
+        </div>
+        <button id="closeBreatheBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+      </div>
+      <div class="breathe-orb-wrap">
+        <div id="breatheOrb" class="breathe-orb">
+          <span id="breatheIcon">🎈</span>
+          <strong id="breatheLabel">BREATHE IN SLOWLY</strong>
+        </div>
+      </div>
+      <p class="settings-hint">Take 3 slow balloon breaths before jumping into your next awesome quest!</p>
+    </div>
+  </div>
+
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+  <div id="showcasePill" class="showcase-pill hidden" role="status" aria-live="polite">
+    <span id="showcaseLabel">🎬 DEMO 1/3 · LOW → STICKY</span>
+    <button id="skipShowcaseBtn" class="mini-btn" type="button" style="background:#111111; color:#ffffff;">SKIP ✕</button>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/synthesizer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
