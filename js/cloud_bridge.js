@@ -131,20 +131,43 @@
       const parsed = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
       return {
         firebaseDbUrl: String(parsed.firebaseDbUrl || '').trim().replace(/\/+$/, ''),
+        firebaseApiKey: String(parsed.firebaseApiKey || '').trim(),
+        firebaseAuthDomain: String(parsed.firebaseAuthDomain || '').trim(),
+        googleClientId: String(parsed.googleClientId || '').trim(),
         aiProxyUrl: String(parsed.aiProxyUrl || '').trim(),
         memberName: String(parsed.memberName || 'Explorer').trim().slice(0, 28) || 'Explorer',
         sessionGeminiKey: String(sessionStorage.getItem(GEMINI_SESSION_KEY) || '').trim(),
       };
     } catch (_) {
-      return { firebaseDbUrl: '', aiProxyUrl: '', memberName: 'Explorer', sessionGeminiKey: '' };
+      return {
+        firebaseDbUrl: '',
+        firebaseApiKey: '',
+        firebaseAuthDomain: '',
+        googleClientId: '',
+        aiProxyUrl: '',
+        memberName: 'Explorer',
+        sessionGeminiKey: '',
+      };
     }
   }
 
-  function saveCloudConfig({ firebaseDbUrl, aiProxyUrl, memberName, sessionGeminiKey }) {
+  function saveCloudConfig({
+    firebaseDbUrl,
+    firebaseApiKey,
+    firebaseAuthDomain,
+    googleClientId,
+    aiProxyUrl,
+    memberName,
+    sessionGeminiKey,
+  }) {
+    const prev = getCloudConfig();
     const clean = {
-      firebaseDbUrl: String(firebaseDbUrl || '').trim().replace(/\/+$/, ''),
-      aiProxyUrl: String(aiProxyUrl || '').trim(),
-      memberName: String(memberName || 'Explorer').trim().slice(0, 28) || 'Explorer',
+      firebaseDbUrl: firebaseDbUrl !== undefined ? String(firebaseDbUrl || '').trim().replace(/\/+$/, '') : prev.firebaseDbUrl,
+      firebaseApiKey: firebaseApiKey !== undefined ? String(firebaseApiKey || '').trim() : prev.firebaseApiKey,
+      firebaseAuthDomain: firebaseAuthDomain !== undefined ? String(firebaseAuthDomain || '').trim() : prev.firebaseAuthDomain,
+      googleClientId: googleClientId !== undefined ? String(googleClientId || '').trim() : prev.googleClientId,
+      aiProxyUrl: aiProxyUrl !== undefined ? String(aiProxyUrl || '').trim() : prev.aiProxyUrl,
+      memberName: memberName !== undefined ? (String(memberName || 'Explorer').trim().slice(0, 28) || 'Explorer') : prev.memberName,
     };
     localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(clean));
     if (sessionGeminiKey !== undefined) {

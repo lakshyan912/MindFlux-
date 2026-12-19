@@ -3883,6 +3883,9 @@
     const closeBtn = document.getElementById('closeCloudSetupBtn');
     const form = document.getElementById('cloudSetupForm');
     const memberIn = document.getElementById('cloudMemberInput');
+    const googleCidIn = document.getElementById('cloudGoogleClientIdInput');
+    const fbKeyIn = document.getElementById('cloudFirebaseKeyInput');
+    const fbDomIn = document.getElementById('cloudFirebaseDomainInput');
     const fbIn = document.getElementById('cloudFirebaseInput');
     const proxyIn = document.getElementById('cloudProxyInput');
     const keyIn = document.getElementById('cloudGeminiKeyInput');
@@ -3891,6 +3894,9 @@
     openBtn.addEventListener('click', () => {
       const cfg = window.MindfluxCloud.getCloudConfig();
       if (memberIn) memberIn.value = cfg.memberName || 'Explorer';
+      if (googleCidIn) googleCidIn.value = cfg.googleClientId || '';
+      if (fbKeyIn) fbKeyIn.value = cfg.firebaseApiKey || '';
+      if (fbDomIn) fbDomIn.value = cfg.firebaseAuthDomain || '';
       if (fbIn) fbIn.value = cfg.firebaseDbUrl || '';
       if (proxyIn) proxyIn.value = cfg.aiProxyUrl || '';
       if (keyIn) keyIn.value = cfg.sessionGeminiKey || '';
@@ -3903,13 +3909,16 @@
       e.preventDefault();
       window.MindfluxCloud.saveCloudConfig({
         memberName: memberIn?.value,
+        googleClientId: googleCidIn?.value,
+        firebaseApiKey: fbKeyIn?.value,
+        firebaseAuthDomain: fbDomIn?.value,
         firebaseDbUrl: fbIn?.value,
         aiProxyUrl: proxyIn?.value,
         sessionGeminiKey: keyIn?.value,
       });
       modal.classList.add('hidden');
       AudioFX.playPop();
-      showToast('☁️ Cloud & AI preferences saved safely!');
+      showToast('☁️ Cloud, Auth & AI preferences saved safely!');
     });
   }
 

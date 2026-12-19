@@ -3160,8 +3160,46 @@ body[data-board="chalkboard"] .board-workspace-pane .empty-stage {
 }
 
 .auth-tab-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.auth-mode-tab {
+  padding: 8px 10px !important;
+  font-size: 0.85rem !important;
+}
+
+.top-user-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  border: 1.5px solid #111111;
+}
+
+.gis-steps-box {
   display: flex;
+  flex-direction: column;
   gap: 6px;
+  padding: 10px 12px;
+  background: #f0f9ff;
+  border: 2px solid #111111;
+  border-radius: 11px;
+  font-size: 0.82rem;
+}
+
+.gis-origin-pill {
+  display: inline-block;
+  align-self: flex-start;
+  background: #111111;
+  color: var(--lime);
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .auth-form {

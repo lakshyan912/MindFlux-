@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <!-- Seasonal Falling Particles Overlay (never blocks clicks) -->
@@ -80,23 +81,23 @@
       </div>
 
       <!-- Standard Sign In / Create Account Card -->
-      <aside id="homeAuthCard" class="home-auth-card card-brutal" aria-label="Sign in to MindFlux">
+      <aside id="homeAuthCard" class="home-auth-card card-brutal" aria-label="Sign in or sign up to MindFlux">
         <div class="auth-card-head">
           <span class="step-stamp">OPEN YOUR DESK</span>
-          <h2>Sign In to Start Building</h2>
+          <h2 id="authCardHeading">Sign In to Start Building</h2>
+        </div>
+
+        <div class="auth-tab-row" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="mini-btn auth-mode-tab active" data-auth-tab="signin">🔑 Sign In</button>
+          <button type="button" class="mini-btn auth-mode-tab" data-auth-tab="signup">✨ Sign Up</button>
         </div>
 
         <button id="googleSignInBtn" class="btn btn-google" type="button">
           <span class="google-g-mark" aria-hidden="true">G</span>
-          <span>Continue with Google</span>
+          <span id="googleBtnText">Sign in with Google</span>
         </button>
 
         <div class="auth-divider"><span>OR USE EMAIL &amp; PASSWORD</span></div>
-
-        <div class="auth-tab-row">
-          <button type="button" class="mini-btn active" data-auth-tab="signin">Sign In</button>
-          <button type="button" class="mini-btn" data-auth-tab="signup">Create Account</button>
-        </div>
 
         <form id="homeAuthForm" class="auth-form">
           <div id="authNameRow" class="hidden">
@@ -110,9 +111,13 @@
           <div>
             <label class="mono-meta" for="authPasswordInput">Password</label>
             <div style="display:flex; gap:6px;">
-              <input id="authPasswordInput" class="ask-prompt-input" type="password" placeholder="Minimum 4 characters" required />
+              <input id="authPasswordInput" class="ask-prompt-input" type="password" placeholder="Minimum 6 characters" required />
               <button id="authTogglePassBtn" class="mini-btn" type="button" title="Show/Hide password">👁️</button>
             </div>
+          </div>
+          <div id="authConfirmRow" class="hidden">
+            <label class="mono-meta" for="authConfirmInput">Confirm Password</label>
+            <input id="authConfirmInput" class="ask-prompt-input" type="password" placeholder="Re-enter password" />
           </div>
           <div id="authErrorBox" class="auth-error hidden" role="alert"></div>
           <button id="authSubmitBtn" class="btn btn-press" style="width:100%;" type="submit">🚀 SIGN IN TO WORKSPACE</button>
@@ -1182,6 +1187,12 @@
         <form id="cloudSetupForm" class="eco-form-card">
           <label class="mono-meta" for="cloudMemberInput">Display Name</label>
           <input id="cloudMemberInput" class="ask-prompt-input" type="text" placeholder="Explorer" />
+          <label class="mono-meta" for="cloudGoogleClientIdInput">Google OAuth Client ID (for real Sign in with Google)</label>
+          <input id="cloudGoogleClientIdInput" class="ask-prompt-input" type="text" placeholder="1234567890-abc.apps.googleusercontent.com" />
+          <label class="mono-meta" for="cloudFirebaseKeyInput">Firebase Web API Key (optional, for Firebase Auth)</label>
+          <input id="cloudFirebaseKeyInput" class="ask-prompt-input" type="text" placeholder="AIza..." />
+          <label class="mono-meta" for="cloudFirebaseDomainInput">Firebase Auth Domain (optional)</label>
+          <input id="cloudFirebaseDomainInput" class="ask-prompt-input" type="text" placeholder="your-project.firebaseapp.com" />
           <label class="mono-meta" for="cloudFirebaseInput">Firebase Realtime DB URL (optional, for multi-device rooms)</label>
           <input id="cloudFirebaseInput" class="ask-prompt-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" />
           <label class="mono-meta" for="cloudProxyInput">Gemini Proxy Endpoint URL (recommended)</label>
@@ -1194,33 +1205,48 @@
     </div>
   </div>
 
-  <!-- GOOGLE SIGN-IN ACCOUNT PICKER MODAL -->
+  <!-- REAL GOOGLE OAUTH CONNECTION & SIGN-IN MODAL -->
   <div id="googleAccountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="googleModalTitle">
-    <div class="modal-sheet card-brutal" style="max-width:440px;">
+    <div class="modal-sheet card-brutal" style="max-width:520px;">
       <div class="modal-header" style="background:#EAF3FF;">
         <div>
-          <span class="step-stamp">GOOGLE SIGN-IN</span>
-          <h2 id="googleModalTitle">🔵 Choose a Google Account</h2>
+          <span class="step-stamp">REAL GOOGLE OAUTH</span>
+          <h2 id="googleModalTitle">🔵 Connect Real Google Sign-In</h2>
         </div>
         <button id="closeGoogleModalBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
       </div>
       <div class="modal-body">
-        <p class="settings-hint" style="margin:0;">Select your account (or enter your Google Name &amp; Gmail) to open your personalized MindFlux Study Desk:</p>
-        <div class="google-presets-list">
-          <button type="button" class="google-acc-btn" data-google-preset="lakshyan@gmail.com" data-google-name="Lakshyan">
-            <span class="google-avatar">🚀</span>
-            <div><strong>Lakshyan</strong><div class="mono-meta">lakshyan@gmail.com</div></div>
-          </button>
-          <button type="button" class="google-acc-btn" data-google-preset="parnika@gmail.com" data-google-name="Parnika">
-            <span class="google-avatar">🦄</span>
-            <div><strong>Parnika</strong><div class="mono-meta">parnika@gmail.com</div></div>
-          </button>
+        <p class="settings-hint" style="margin:0;">
+          To launch the real Google Account chooser popup safely from your static site without shipping credentials in public code, connect either a <strong>Google OAuth Web Client ID</strong> or your <strong>Firebase Auth</strong> config once:
+        </p>
+        <div class="gis-steps-box">
+          <div>1. In Google Cloud Console → <em>Credentials → Create OAuth Client ID (Web application)</em>, add this origin to <strong>Authorized JavaScript origins</strong>:</div>
+          <code id="gisOriginCode" class="gis-origin-pill">https://lakshyan912.github.io</code>
+          <div>2. Paste your public <code>*.apps.googleusercontent.com</code> Client ID below (or Firebase API Key + Auth Domain) and click <strong>Launch Real Google Sign-In</strong>:</div>
         </div>
-        <form id="googleCustomForm" class="eco-form-card">
-          <input id="googleCustomName" class="ask-prompt-input" type="text" placeholder="Full Name" required />
-          <input id="googleCustomEmail" class="ask-prompt-input" type="email" placeholder="yourname@gmail.com" required />
-          <button type="submit" class="btn btn-lime btn-sm">🔵 CONTINUE WITH THIS GOOGLE ACCOUNT</button>
+        <form id="googleRealConfigForm" class="eco-form-card">
+          <label class="mono-meta" for="gisClientIdInput">Google OAuth Client ID</label>
+          <input id="gisClientIdInput" class="ask-prompt-input" type="text" placeholder="1234567890-xyz.apps.googleusercontent.com" />
+          <div class="eco-form-grid">
+            <div>
+              <label class="mono-meta" for="gisFirebaseKeyInput">Or Firebase API Key</label>
+              <input id="gisFirebaseKeyInput" class="ask-prompt-input" type="text" placeholder="AIza..." />
+            </div>
+            <div>
+              <label class="mono-meta" for="gisFirebaseDomainInput">Firebase Auth Domain</label>
+              <input id="gisFirebaseDomainInput" class="ask-prompt-input" type="text" placeholder="app.firebaseapp.com" />
+            </div>
+          </div>
+          <div id="gisSetupErrorBox" class="auth-error hidden" role="alert"></div>
+          <button id="gisSaveAndLaunchBtn" type="submit" class="btn btn-google">
+            <span class="google-g-mark" aria-hidden="true">G</span>
+            <span>Save &amp; Sign In with Real Google Account</span>
+          </button>
         </form>
+        <div class="eco-form-foot">
+          <span class="mono-meta">Prefer creating a quick account without Google Cloud?</span>
+          <button id="googleSwitchSignupBtn" type="button" class="btn btn-lime btn-xs">✨ Sign Up with Email</button>
+        </div>
       </div>
     </div>
   </div>
