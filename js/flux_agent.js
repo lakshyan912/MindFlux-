@@ -511,6 +511,10 @@
         if (bridge) bridge.openModal('snap');
         return { text: '📸 Opening **Snap & Flux** — snap a whiteboard, page, or sketch!' };
       }
+      if (/\b(calendar|schedule|this\s*week|today\s*plan)\b/i.test(lower)) {
+        if (bridge) bridge.openModal('calendar');
+        return { text: '📅 Opening **Flux Calendar** so you can inspect and organize all dates & projects!' };
+      }
       if (/\b(meditate|breathe|breathing|calm down|stressed|anxious)\b/i.test(lower)) {
         if (bridge) bridge.openModal('breathe');
         return {

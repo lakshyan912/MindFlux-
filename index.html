@@ -238,6 +238,10 @@
         <span>📸 SNAP &amp; FLUX</span>
         <span id="snapNavCount" class="eco-pill-badge">0</span>
       </button>
+      <button type="button" class="eco-pill eco-pill-calendar" data-open-ecosystem="calendar">
+        <span>📅 FLUX CALENDAR</span>
+        <span id="calendarNavCount" class="eco-pill-badge">0</span>
+      </button>
       <button type="button" id="cloudSetupBtn" class="eco-pill eco-pill-cloud" title="Optional Firebase &amp; Gemini Multimodal Cloud Sync">
         <span>☁️ CLOUD &amp; AI</span>
       </button>
@@ -297,9 +301,9 @@
           <span class="step-stamp">MY SCHEDULE</span>
           <div id="todayWeekSummary" class="agenda-subline">☀️ 0 open for Today</div>
         </div>
-        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button id="agendaAutoPlanBtn" class="btn btn-yellow btn-xs" type="button" title="Auto-spread unscheduled tasks across upcoming dates">✨ AUTO-PLAN</button>
-          <button id="openFullCalendarBtn" class="btn btn-pastel-ice btn-xs" type="button">📅 CALENDAR</button>
+          <button id="openFullCalendarBtn" class="btn btn-pastel-ice btn-sm" type="button">📅 OPEN CALENDAR</button>
         </div>
       </div>
       <div class="agenda-toggle-bar">
@@ -402,10 +406,6 @@
             <button class="view-btn" type="button" data-view="infographic">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
               <span>POSTER</span>
-            </button>
-            <button class="view-btn" type="button" data-view="calendar">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <span>CALENDAR</span>
             </button>
           </div>
 
@@ -620,24 +620,6 @@
         </div>
       </div>
       <div id="infographicPoster" class="infographic-poster"></div>
-    </section>
-
-    <!-- VIEW 7: INTERACTIVE PROJECT & STICKY CALENDAR -->
-    <section id="calendarView" class="diagram-stage card-brutal hidden" aria-label="Interactive Project Calendar">
-      <div class="cal-hero-banner">
-        <div>
-          <span class="badge-brutal badge-lime">📅 PROJECT &amp; QUEST CALENDAR</span>
-          <h3 id="calMonthLabel" style="margin:4px 0 0; font-size:1.3rem;">Month</h3>
-        </div>
-        <div class="cal-toolbar-btns">
-          <button id="calPrevMonthBtn" class="btn btn-cream btn-xs" type="button">◀ PREV</button>
-          <button id="calTodayBtn" class="btn btn-yellow btn-xs" type="button">☀️ TODAY</button>
-          <button id="calNextMonthBtn" class="btn btn-cream btn-xs" type="button">NEXT ▶</button>
-          <button id="calAutoScheduleBtn" class="btn btn-lime btn-xs" type="button">✨ AUTO-SCHEDULE ALL</button>
-        </div>
-      </div>
-      <div id="calMonthGrid" class="cal-month-grid"></div>
-      <div id="calDayInspector" class="cal-day-inspector"></div>
     </section>
 
     <!-- SCHEDULED REMINDERS PANEL (Exact Date & Time + Remove Done) -->
@@ -1152,6 +1134,35 @@
           <button type="button" class="btn btn-lime btn-xs" data-snap-convert="plan">🗺️ Project Plan</button>
         </div>
         <div id="snapHistoryList" class="eco-filter-strip"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. FLUX CALENDAR MODULE MODAL -->
+  <div id="calendarModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="calendarModalTitle">
+    <div class="modal-sheet card-brutal eco-modal eco-modal-calendar">
+      <div class="modal-header eco-head-calendar">
+        <div>
+          <span class="step-stamp">PROJECT &amp; STICKY SCHEDULE</span>
+          <h2 id="calendarModalTitle">📅 Flux Calendar — Plan Every Quest &amp; Note</h2>
+        </div>
+        <button id="closeCalendarBtn" class="btn btn-cream btn-sm" type="button">✕ CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <div class="cal-hero-banner">
+          <div>
+            <span class="badge-brutal badge-lime">📅 MONTH VIEW &amp; SMART SCHEDULE</span>
+            <h3 id="calMonthLabel" style="margin:4px 0 0; font-size:1.35rem;">Month</h3>
+          </div>
+          <div class="cal-toolbar-btns">
+            <button id="calPrevMonthBtn" class="btn btn-cream btn-xs" type="button">◀ PREV</button>
+            <button id="calTodayBtn" class="btn btn-yellow btn-xs" type="button">☀️ TODAY</button>
+            <button id="calNextMonthBtn" class="btn btn-cream btn-xs" type="button">NEXT ▶</button>
+            <button id="calAutoScheduleBtn" class="btn btn-lime btn-xs" type="button">✨ AUTO-SCHEDULE ALL</button>
+          </div>
+        </div>
+        <div id="calMonthGrid" class="cal-month-grid"></div>
+        <div id="calDayInspector" class="cal-day-inspector"></div>
       </div>
     </div>
   </div>

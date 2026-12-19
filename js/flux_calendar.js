@@ -52,6 +52,10 @@
   }
 
   function initCalendarModule(adapter) {
+    const modal = document.getElementById('calendarModal');
+    const openBtns = document.querySelectorAll('[data-open-ecosystem="calendar"]');
+    const closeBtn = document.getElementById('closeCalendarBtn');
+    const navCountEl = document.getElementById('calendarNavCount');
     const monthLabelEl = document.getElementById('calMonthLabel');
     const gridEl = document.getElementById('calMonthGrid');
     const dayInspectorEl = document.getElementById('calDayInspector');
@@ -318,8 +322,20 @@
     }
 
     function renderAll() {
+      const items = getItems();
+      if (navCountEl) navCountEl.textContent = String(items.length);
       renderCompactAgenda();
       renderFullCalendar();
+    }
+
+    function openModal() {
+      renderAll();
+      if (modal) modal.classList.remove('hidden');
+      if (global.MindfluxAudio) global.MindfluxAudio.playClick();
+    }
+
+    function closeModal() {
+      if (modal) modal.classList.add('hidden');
     }
 
     agendaModeBtns.forEach((btn) => {
@@ -330,9 +346,10 @@
       });
     });
 
-    agendaCalBtn?.addEventListener('click', () => {
-      if (global.MindfluxAppBridge) global.MindfluxAppBridge.setView('calendar');
-    });
+    openBtns.forEach((btn) => btn.addEventListener('click', openModal));
+    agendaCalBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
     agendaAutoPlanBtn?.addEventListener('click', () => {
       const n = autoScheduleAll();
@@ -370,6 +387,8 @@
 
     return {
       renderAll,
+      openModal,
+      closeModal,
       autoScheduleAll,
       selectDate: (k) => { selectedDateKey = k; renderFullCalendar(); },
     };

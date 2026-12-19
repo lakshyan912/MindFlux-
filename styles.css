@@ -2536,6 +2536,7 @@ body[data-board="chalkboard"] .board-workspace-pane .empty-stage {
 .eco-pill-mint     { background: linear-gradient(135deg, #D9F9EC 0%, #A7F3D0 100%); }
 .eco-pill-pink     { background: linear-gradient(135deg, #FFD6E8 0%, #FBCFE8 100%); }
 .eco-pill-sky      { background: linear-gradient(135deg, #CFE8FF 0%, #BAE6FD 100%); }
+.eco-pill-calendar { background: linear-gradient(135deg, #FEF08A 0%, #BAE6FD 100%); }
 .eco-pill-cloud    { background: #ffffff; margin-left: auto; font-size: 0.78rem; }
 
 .eco-pill-badge {
@@ -2591,6 +2592,8 @@ body[data-board="chalkboard"] .board-workspace-pane .empty-stage {
 .eco-head-mint     { background: linear-gradient(135deg, #D9F9EC, #ECFDF5); }
 .eco-head-pink     { background: linear-gradient(135deg, #FFD6E8, #FCE7F3); }
 .eco-head-sky      { background: linear-gradient(135deg, #CFE8FF, #E0F2FE); }
+.eco-head-calendar { background: linear-gradient(135deg, #FEF08A, #BAE6FD); }
+.eco-modal-calendar { max-width: 960px; }
 
 .eco-form-card {
   display: flex;
@@ -3266,7 +3269,8 @@ body[data-board="chalkboard"] .board-workspace-pane .empty-stage {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 13px 15px;
+  padding: 14px 16px;
+  min-height: 295px;
   background: rgba(255, 255, 255, 0.96);
 }
 

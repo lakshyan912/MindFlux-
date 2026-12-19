@@ -221,7 +221,6 @@
     flowchartView: document.getElementById('flowchartView'),
     flashcardsView: document.getElementById('flashcardsView'),
     infographicView: document.getElementById('infographicView'),
-    calendarView: document.getElementById('calendarView'),
     actionsList: document.getElementById('actionsList'),
     hooksList: document.getElementById('hooksList'),
     parkingList: document.getElementById('parkingList'),
@@ -379,7 +378,7 @@
       state.sips = Number(saved.sips) || 0;
       state.xp = Number(saved.xp) || 0;
       state.soundEnabled = saved.soundEnabled !== undefined ? Boolean(saved.soundEnabled) : true;
-      state.viewMode = saved.viewMode || 'board';
+      state.viewMode = saved.viewMode === 'calendar' ? 'board' : (saved.viewMode || 'board');
       state.activeTheme = saved.activeTheme || 'ALL';
       if (saved.settings) {
         const validBgs = new Set(BG_OPTIONS.map((b) => b.id));
@@ -2677,22 +2676,12 @@
     renderNotesGroup();
     renderReminders();
 
-    const views = [el.boardView, el.canvasView, el.mindmapView, el.flowchartView, el.flashcardsView, el.infographicView, el.calendarView].filter(Boolean);
+    const views = [el.boardView, el.canvasView, el.mindmapView, el.flowchartView, el.flashcardsView, el.infographicView].filter(Boolean);
     views.forEach((v) => v.classList.add('hidden'));
 
     document.querySelectorAll('.view-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.view === state.viewMode);
     });
-
-    if (state.viewMode === 'calendar' && el.calendarView) {
-      el.emptyState.classList.add('hidden');
-      el.askPromptSection.classList.add('hidden');
-      el.sprintSection.classList.add('hidden');
-      el.themeBar.classList.add('hidden');
-      el.calendarView.classList.remove('hidden');
-      if (calendarApi) calendarApi.renderAll();
-      return;
-    }
 
     if (!state.result) {
       el.emptyState.classList.remove('hidden');
@@ -3883,6 +3872,7 @@
         else if (kind === 'together' && togetherApi) togetherApi.openModal();
         else if (kind === 'replay' && replayApi) replayApi.openModal();
         else if (kind === 'snap' && snapApi) snapApi.openModal(false);
+        else if (kind === 'calendar' && calendarApi) calendarApi.openModal();
       },
     };
   }
